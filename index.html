@@ -3021,6 +3021,10 @@ function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();cinema.enter
   const q=$('quality'),cur=q.value,i=steps.indexOf(cur);if(i<0||i>=steps.length-1)return;const nx=steps[i+1];if(nx==='lite'&&(cinema||![...q.options].some(o=>o.value==='lite')))return;
   q.value=nx;q.dispatchEvent(new Event('change'));cool=now+6000;toast('畫面有點卡，已自動調低畫質（可在選單改回）');}
  requestAnimationFrame(watch);}
+// 選單畫面蓋住整個遊戲時不畫 3D，選單才不會卡
+{const _r=renderer.render.bind(renderer),ss=$('startScreen');renderer.render=function(s,c){if(!cinema&&!gameOn&&ss&&ss.style.display!=='none'&&getComputedStyle(ss).display!=='none'&&s===scene)return;return _r(s,c);};}
+// 動畫播放時太卡：自動降低解析度，播完恢復
+{let orig=null,last=0,acc=0,n=0;function w(now){requestAnimationFrame(w);if(!cinema){if(orig!=null){renderer.setPixelRatio(orig);orig=null;dispatchEvent(new Event('resize'));}last=0;acc=0;n=0;return;}if(last){const dt=now-last;if(dt<1500){acc+=dt;n++;}}last=now;if(acc<1500)return;const fps=n*1000/acc;acc=0;n=0;if(fps<24){const pr=renderer.getPixelRatio();if(orig==null)orig=pr;if(pr>.45){renderer.setPixelRatio(Math.max(.45,pr*.7));dispatchEvent(new Event('resize'));}}}requestAnimationFrame(w);}
 // ═════════ 全軍集合點：練好的兵自動到同一個地方排好 ═════════
 let armyRally=null,rallyN=0,rallyPick=false,rallyT=new Map();
 function defRally(){const b=own(0,'base')[0];if(!b)return null;const p=b.g.position,L=Math.hypot(p.x,p.z)||1;return {x:p.x-p.x/L*60,z:p.z-p.z/L*60};}

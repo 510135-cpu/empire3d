@@ -2870,7 +2870,7 @@ function mcMusic(m){mcMusic.c=mcMusic.c||{};if(!MC_MUS[m])return Promise.resolve
   strings:(ns,t,d,v,st)=>{for(const n of ns)for(const dt of [-6,6])osc('sawtooth',mf(n),t,d,v/ns.length/1.6,st?.012:.25,st?.12:.6,[['lowpass',2600,.7],['highpass',180]],dt,dt/10);},
   brass:(ns,t,d,v)=>{for(const n of ns){osc('sawtooth',mf(n),t,d,v/ns.length,.05,.35,[['lowpass',2200,1.4,350,.14]],-4,-.2);osc('sawtooth',mf(n),t,d,v/ns.length*.8,.06,.35,[['lowpass',2000,1.2,300,.16]],5,.2);}},
   choir:(ns,t,d,v)=>{for(const n of ns)for(const dt of [-10,0,10])osc('sawtooth',mf(n),t,d,v/ns.length/1.4,Math.min(.6,d*.3),1,[['bandpass',650,5],['peaking',1080,3]],dt,dt/20);},
-  bell:(ns,t,d,v)=>{for(const n of ns){const f=mf(n+12);[[1,1],[2.76,.45],[5.4,.22],[8.93,.1]].forEach(([k,a])=>osc('sine',f*k,t,.01,v*a/ns.length,.004,2.6/k**.3));}},
+  bell:(ns,t,d,v)=>{for(const n of ns){const f=mf(n+12);[[1,1],[2.76,.45],[5.4,.22],[8.93,.1]].forEach(([k,a])=>f*k<18000&&osc('sine',f*k,t,.01,v*a/ns.length,.004,2.6/k**.3));}},
   pluck:(ns,t,d,v)=>{for(const n of ns){osc('triangle',mf(n),t,.02,v/ns.length,.003,.7,[['lowpass',2400]]);osc('sine',mf(n+12),t,.01,v/ns.length*.4,.003,.4);}}};
  const taiko=(t,v,f0)=>{const o=O.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0||105,t);o.frequency.exponentialRampToValueAtTime(40,t+.4);chain(o,t,.02,v,.003,.85);noise(t,.01,v*.35,.002,.12,[['lowpass',700]]);};
  const snare=(t,v)=>{noise(t,.01,v,.002,.16,[['highpass',1400],['peaking',3200,2]]);osc('triangle',190,t,.01,v*.5,.002,.09);};
@@ -2901,7 +2901,7 @@ function mcMusic(m){mcMusic.c=mcMusic.c||{};if(!MC_MUS[m])return Promise.resolve
 // 共用：演員、道具、鏡頭、旁白、片名，都和主開場用同一套畫面系統
 function mcGlow(col,r){const m=new T.Mesh(new T.SphereGeometry(r,16,12),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false}));m.userData.base=.32;m.intensity=1;return m;}
 function mcPut(c,s,k,x,z,yaw){const R=Math.random;Math.random=()=>.12;let u;try{u=spawn(s,k,x,z);}finally{Math.random=R;}u.walk=Math.random()*6;if(c.mc&&c.mc.loose&&k!=='villager'&&k!=='monk'){x+=(Math.random()-.5)*3.2;z+=(Math.random()-.5)*3.2;u.g.position.x=x;u.g.position.z=z;}u.g.rotation.y=(yaw||0)+(Math.random()-.5)*.3;u.g.position.y=height(x,z);u.x0=x;u.z0=z;c.all.push(u);return u;}
-function mcSpot(c,clear=150){let best=null,bs=1e9;for(let i=0;i<260;i++){const a=i*2.399,r=160+(i%13)*48,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)>PL-200||Math.abs(z)>PL-200||Math.abs(x-river(z))<230)continue;let n=Math.abs(height(x,z)-height(x+60,z))+Math.abs(height(x,z)-height(x,z+60))+Math.abs(height(x,z)-height(x-60,z));for(const q of resources){if(Math.hypot(q.g.position.x-x,q.g.position.z-z)<130)n+=1;}if(n<bs){bs=n;best=[x,z];}}best=best||[0,300];
+function mcSpot(c,clear=150,maxR=1e9){let best=null,bs=1e9;for(let i=0;i<260;i++){const a=i*2.399,r=160+(i%13)*48,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>maxR||Math.abs(x)>PL-200||Math.abs(z)>PL-200||Math.abs(x-river(z))<230)continue;let n=Math.abs(height(x,z)-height(x+60,z))+Math.abs(height(x,z)-height(x,z+60))+Math.abs(height(x,z)-height(x-60,z));for(const q of resources){if(Math.hypot(q.g.position.x-x,q.g.position.z-z)<130)n+=1;}if(n<bs){bs=n;best=[x,z];}}best=best||[0,300];
  for(const n of resources)if(n.amount>0&&n.kind!=='fish'&&Math.hypot(n.g.position.x-best[0],n.g.position.z-best[1])<clear){c.hid.push([n,n.amount]);n.amount=-1;n.g.visible=false;}natureDirty=true;return best;}
 function mcMove(u,x,z,dt,sp){const p=u.g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<.4){u.rushing=false;return true;}const m=Math.min(d,sp*dt);p.x+=dx/d*m;p.z+=dz/d*m;p.y=height(p.x,p.z);u.g.rotation.y=Math.atan2(dx,dz);u.rushing=sp>12;return false;}
 function mcFace(u,x,z){u.g.rotation.y=Math.atan2(x-u.g.position.x,z-u.g.position.z);}
@@ -2999,7 +2999,7 @@ function mcFrame(now){const c=cinema,D=c.mc;if(c.start===null){c.start=now;c.las
  const i=Math.max(0,D.lines.findIndex(l=>t<l[1])),[a,b,text,chap]=D.lines[i],u=cl01((t-a)/(b-a)),s=t-a;
  if(c.shot!==i){c.shot=i;const gr=D.grade[i];renderer.domElement.style.filter=gr[0];const w=c.el.querySelector('.g1');w.style.background=darkWash(gr[1],gr[2]);w.style.opacity=1;}
  const E=c.eye,G=c.tgt;c.roll=0;try{D.shot(c,i,u,s,dt,E,G);}catch(e){console.warn(e);}
- let fade=Math.max(0,1-s*1.6,(s-(b-a)+.45)*2.2);if(i===D.lines.length-1){fade=Math.max(0,1-s*1.6,(s-(b-a)+1.2)/1.2);const T0=c.el.querySelector('.title'),k=s-1.6;if(k>0){once('slam',()=>{c.shake=2;flash(1);snd2(c,'trumpet',.05);snd2(c,'blast',.05);snd2(c,'cinemaDrum',.05);for(let n=0;n<140;n++)c.spark.push({x:.5+(Math.random()-.5)*.6,y:.5+(Math.random()-.5)*.1,vx:(Math.random()-.5)*.75,vy:-.1-Math.random()*.55,l:1+Math.random()*1.6,t:0});});T0.style.opacity=Math.min(1,k*6);T0.style.setProperty('--s',1+1.5*Math.pow(Math.max(0,1-k*3.2),3)+k*.006);T0.style.setProperty('--p',(120-k*17)+'%');T0.querySelector('i').style.opacity=cl01((k-1.1)*1.2);}}
+ let fade=Math.max(0,1-s*1.6,(s-(b-a)+.45)*2.2);if(i===D.lines.length-1){fade=Math.max(0,1-s*1.6,(s-(b-a)+1.2)/1.2);const T0=c.el.querySelector('.title'),k=s-1.6;if(D.end&&k>2.0)c.el.querySelector('.result')?.classList.add('on');if(k>0){once('slam',()=>{c.shake=2;flash(1);snd2(c,'trumpet',.05);snd2(c,'blast',.05);snd2(c,'cinemaDrum',.05);for(let n=0;n<140;n++)c.spark.push({x:.5+(Math.random()-.5)*.6,y:.5+(Math.random()-.5)*.1,vx:(Math.random()-.5)*.75,vy:-.1-Math.random()*.55,l:1+Math.random()*1.6,t:0});});T0.style.opacity=Math.min(1,k*6);T0.style.setProperty('--s',1+1.5*Math.pow(Math.max(0,1-k*3.2),3)+k*.006);T0.style.setProperty('--p',(120-k*17)+'%');T0.querySelector('i').style.opacity=cl01((k-1.1)*1.2);}}
  if(c.shake>.01){const k=c.shake*.55;E.x+=(Math.random()-.5)*k;E.y+=(Math.random()-.5)*k;E.z+=(Math.random()-.5)*k;c.shake*=Math.exp(-dt*3.4);}E.y=Math.max(E.y,(inRiver(E.x,E.z)?WATER:height(E.x,E.z))+1.4);
  focus.set(G.x,0,G.z);zoom=Math.max(24,Math.min(330,E.distanceTo(G)));pitch=.5;angle=Math.atan2(E.x-G.x,E.z-G.z);
  if(c.line!==i){c.line=i;const L=c.el.querySelector('.story');L.replaceChildren(...[...text].map(x=>{const e=document.createElement('span');e.textContent=x;return e;}));const C=c.el.querySelector('.chap');C.style.opacity=0;if(chap)setTimeout(()=>{if(cinema===c&&c.line===i){C.textContent=chap;C.style.opacity=1;}},500);}
@@ -3014,6 +3014,117 @@ function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();cinema.enter
 {const _go=go.onclick;go.onclick=e=>{if(window.__resuming||NET.mode||gameOn||pick.value===''||window.__cineGo){window.__cineGo=false;return _go(e);}const m=oMode.value;window.__afterCine=()=>{window.__cineGo=true;go.onclick(e);};playModeCine(m);};}
 
 {const pre=()=>{try{if(oMode.value&&oMode.value!=='std')mcMusic(oMode.value);}catch(e){}};oMode.addEventListener('change',pre);setTimeout(pre,3000);}
+// ═════════ 各模式自己的勝利／戰敗結局動畫（標準模式沿用原本的結局） ═════════
+const ME_G={win:[['brightness(.62) saturate(1.2) contrast(1.12) sepia(.18)','40,26,8',.62],['brightness(.6) saturate(1.15) contrast(1.15) sepia(.2)','40,24,8',.66],['brightness(.66) saturate(1.25) contrast(1.12) sepia(.22)','50,32,10',.58]],
+ lose:[['brightness(.62) contrast(1.18) sepia(.34) saturate(1.2) hue-rotate(-10deg)','36,6,2',.6],['brightness(.58) contrast(1.2) sepia(.38) saturate(1.1) hue-rotate(-12deg)','30,4,2',.62],['brightness(.56) contrast(1.2) sepia(.28) saturate(.85)','20,6,4',.66]],
+ night:[['brightness(.5) saturate(.6) contrast(1.22)','8,14,46',.74],['brightness(.48) saturate(.55) contrast(1.25)','6,10,40',.76],['brightness(.52) saturate(.65) contrast(1.22) sepia(.15)','24,12,30',.72]]};
+const meL=(a,b)=>[[0,4.6,a,''],[4.6,9.2,b,''],[9.2,999,'','']];
+function meFlag(c,s,x,z,w,h,pole,yaw){const f=makeFlag(s,w,h,pole);f.position.set(x,height(x,z),z);f.rotation.y=yaw||0;f.y0=f.children[0].position.y;scene.add(f);c.flags.push(f);return f;}
+const meRaise=(f,q)=>{if(f)f.children[0].position.y=9+(f.y0-9)*q;};
+function meCrown(c,x,y,z){const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xffd34a,metalness:.85,roughness:.22,emissive:0x5a3a00,side:T.DoubleSide});const b=new T.Mesh(new T.CylinderGeometry(.62,.5,.55,10,1,true),m);g.add(b);for(let i=0;i<6;i++){const p=new T.Mesh(new T.ConeGeometry(.13,.4,4),m),a=i/6*6.283;p.position.set(Math.cos(a)*.56,.42,Math.sin(a)*.56);g.add(p);const j=new T.Mesh(new T.SphereGeometry(.08,6,5),new T.MeshStandardMaterial({color:[0xd0302a,0x2a6ad0,0x3ab060][i%3],emissive:0x220000}));j.position.set(Math.cos(a+.5)*.6,0,Math.sin(a+.5)*.6);g.add(j);}g.scale.setScalar(1.25);g.position.set(x,y,z);return mcProp(c,g);}
+function meMark(c,x,z,s,big){const m=mcProp(c,makeMarker(big));m.position.set(x,height(x,z),z);if(s!=null)meTint(m,s);return m;}
+function meTint(m,s){const col=new T.Color(s<0?0xdddddd:colors[s]);m.userData.fm?.color.copy(col);m.userData.rm?.color.copy(col);}
+function meFire(c,x,y,z,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,r=Math.random()*14;fx.puff(V3(x+Math.cos(a)*r,y+18+Math.random()*16,z+Math.sin(a)*r),2+Math.random()*2.5,1.2+Math.random()*.6,true);}for(let i=0;i<40;i++)c.spark.push({x:.3+Math.random()*.4,y:.25+Math.random()*.2,vx:(Math.random()-.5)*.5,vy:-.05+Math.random()*.15,l:1+Math.random(),t:0});}
+const meArmy=(c,s,k,x,z,n,cols,gap,yaw)=>{const L=[];for(let i=0;i<n;i++){const r=i/cols|0,q=i%cols;L.push(mcPut(c,s,typeof k==='function'?k(i):k,x+r*gap,z+(q-(cols-1)/2)*gap,yaw));}return L;};
+const meOrbit=(E,G,x,y,z,a,r,h,gy)=>{E.set(x+Math.cos(a)*r,y+h,z+Math.sin(a)*r);G.set(x,y+(gy||3),z);};
+
+const MODE_END={
+ dm:{
+  win:{title:'勝利',sub:'死鬥：打到最後一兵一卒，站著的是你',lines:meL('最後一名敵兵倒下，戰場終於安靜下來。','國庫裡的每一枚金幣，都換來了今天的勝利。'),
+   stage(c){const [x,z]=c.F;c.A=meArmy(c,0,i=>['champion','militia','knight'][i%3],x-14,z,15,5,4,Math.PI/2);c.B=meArmy(c,c.w,'militia',x+4,z,6,6,4,-Math.PI/2);for(const b of c.B)b.mhp=1;for(let i=0;i<7;i++)mcGold(c,x-34-(i%3)*5,z-14+i*5,24);mcChest(c,x-42,z+2,true);c.f=meFlag(c,0,x-26,z-18,16,10,34,-.3);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);if(c.t<9)mcFight(c,[c.A,c.B],dt,12);meRaise(c.f,ez5(cl01((c.t-4)/5)));
+    if(i===0){E.set(x+lerp(26,14,q),y+lerp(3,5,q),z+lerp(18,10,q));G.set(x,y+2.5,z);}
+    else if(i===1){E.set(x-lerp(52,40,q),y+lerp(3,4.5,q),z+lerp(-8,6,q));G.set(x-30,y+lerp(2,6,q),z);}
+    else{for(const a of c.A)if(a.hp>0){a.duel=null;a.cdMax=1.4;a.cd=((c.t+a.x0)%1.4)<.5?1.4:0;}once('cry',()=>snd2(c,'battleCry',.05));meOrbit(E,G,x-14,y,z,2.6+s*.05,lerp(30,58,cl01(s/8)),lerp(8,26,cl01(s/8)),6);}}},
+  lose:{title:'戰敗',sub:'死鬥：你的最後一兵一卒也倒下了',lines:meL('我們的國庫早已見底，最後的士兵也倒在原野上。','敵人的旗幟，插上了我們的金幣堆。'),
+   stage(c){const [x,z]=c.F;c.A=meArmy(c,0,'militia',x-8,z,6,6,4,Math.PI/2);c.B=meArmy(c,c.w,i=>i%3?'champion':'knight',x+8,z,16,6,4,-Math.PI/2);for(const a of c.A)a.mhp=1;for(const b of c.B)b.immortal=true;for(let i=0;i<6;i++)mcGold(c,x-30-(i%3)*5,z-12+i*5,20);c.f=meFlag(c,c.w,x-28,z+14,16,10,34,.4);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);mcFight(c,[c.A,c.B],dt,9);meRaise(c.f,ez5(cl01((c.t-5)/5)));if(Math.random()<dt*3)meFire(c,x-30,y-14,z,1);
+    if(i===0){E.set(x-lerp(20,12,q),y+lerp(3,4,q),z+lerp(14,8,q));G.set(x,y+2.5,z);}
+    else if(i===1){E.set(x-lerp(44,36,q),y+3,z+lerp(-16,-4,q));G.set(x-28,y+lerp(4,8,q),z+12);}
+    else meOrbit(E,G,x-20,y,z,.8+s*.04,lerp(36,60,cl01(s/8)),lerp(10,24,cl01(s/8)),5);}}},
+ reg:{
+  win:{night:1,title:'勝利',sub:'弒君：敵國的國王已經倒下',lines:meL('敵國的衛隊一個接一個倒下。','那頂金冠滾落在泥土裡，再也沒有人戴上它。'),
+   stage(c){const [x,z]=c.F;mcBld(c,c.w,'base',x+22,z);c.K=mcPut(c,c.w,'militia',x+6,z,-Math.PI/2);c.K.immortal=true;c.K.g.updateMatrixWorld(true);const B=new T.Box3().setFromObject(c.K.g);c.cr=meCrown(c,x+6,B.max.y-.2,z);c.Gd=meArmy(c,c.w,'champion',x,z,5,5,4,-Math.PI/2);c.A=meArmy(c,0,i=>i%2?'knight':'champion',x-18,z,8,4,4.5,Math.PI/2);for(const g of c.Gd)g.mhp=1;for(const [dx,dz] of [[-6,-10],[-6,10],[14,-10],[14,10]])mcTorch(c,x+dx,z+dz);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u),K=c.K.g.position;mcFight(c,[c.A,c.Gd],dt,12);
+    if(c.t>5.2&&c.K.hp>0){once('kfall',()=>{c.K.immortal=false;mcFall(c,c.K);flash(.5);c.shake=1.2;snd2(c,'cinemaDrum',.05);c.ct=c.t;});}
+    if(c.ct){const k=cl01((c.t-c.ct)/1.1),gy=height(K.x+2,K.z+1)+.5;c.cr.position.set(K.x+k*2.2,lerp(c.cr.position.y,gy,k*k),K.z+k*1.2);c.cr.rotation.set(k*1.4,k*3,k*.6);}
+    if(i===0){E.set(x-lerp(30,20,q),y+lerp(4,6,q),z+lerp(16,12,q));G.set(x+4,y+2.5,z);}
+    else if(i===1){const P=c.cr.position;E.set(P.x+lerp(7,4,q),P.y+lerp(3,1.6,q),P.z+lerp(6,3,q));G.set(P.x,P.y+.3,P.z);}
+    else{for(const a of c.A)if(a.hp>0){a.duel=null;a.cdMax=1.4;a.cd=((c.t+a.x0)%1.4)<.5?1.4:0;}const P=c.cr.position;meOrbit(E,G,P.x,P.y-.5,P.z,1+s*.06,lerp(8,40,cl01(s/8)),lerp(3,18,cl01(s/8)),1);}}},
+  lose:{night:1,title:'戰敗',sub:'弒君：你的國王倒下了',lines:meL('衛兵們拚盡全力，還是沒能守住國王。','你的王冠，落在了敵人的馬蹄下。'),
+   stage(c){const [x,z]=c.F;mcBld(c,0,'base',x+22,z);c.K=mcPut(c,0,'militia',x+6,z,-Math.PI/2);c.K.immortal=true;c.K.g.updateMatrixWorld(true);const B=new T.Box3().setFromObject(c.K.g);c.cr=meCrown(c,x+6,B.max.y-.2,z);c.Gd=meArmy(c,0,'militia',x,z,5,5,4,-Math.PI/2);for(const g of c.Gd)g.mhp=1;c.A=meArmy(c,c.w,i=>i%3?'lightcav':'knight',x-30,z,9,3,5,Math.PI/2);for(const a of c.A)a.immortal=true;for(const [dx,dz] of [[-6,-10],[-6,10],[14,-10],[14,10]])mcTorch(c,x+dx,z+dz);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u),K=c.K.g.position;mcFight(c,[c.Gd,c.A],dt,16);
+    if(c.t>5.4&&c.K.hp>0){once('kfall',()=>{c.K.immortal=false;mcFall(c,c.K);flash(.35);c.shake=1;snd2(c,'cinemaDrum',.05);c.ct=c.t;});}
+    if(c.ct){const k=cl01((c.t-c.ct)/1.1),gy=height(K.x-2,K.z+1)+.5;c.cr.position.set(K.x-k*2,lerp(c.cr.position.y,gy,k*k),K.z+k);c.cr.rotation.set(k*1.6,k*2,k*.8);}
+    if(i===0){E.set(x+lerp(26,16,q),y+lerp(4,5,q),z+lerp(-16,-10,q));G.set(x,y+2.5,z);snd2(c,'hoof',.2);}
+    else if(i===1){const P=c.cr.position;E.set(P.x-lerp(6,3.5,q),P.y+lerp(2.6,1.4,q),P.z+lerp(5,3,q));G.set(P.x,P.y+.3,P.z);}
+    else{const P=c.cr.position;meOrbit(E,G,P.x,P.y-.5,P.z,3.6+s*.05,lerp(6,34,cl01(s/8)),lerp(2.5,16,cl01(s/8)),1);}}}},
+ koth:{
+  win:{title:'勝利',sub:'山丘之王：古碑屬於你',lines:meL('最後一批敵軍退下了山丘。','古碑下只剩下我們的旗幟，天下之主就此誕生。'),
+   stage(c){const [x,z]=c.F;c.M=meMark(c,x,z,0,true);c.A=[];for(let i=0;i<16;i++){const a=i/16*6.283,r=14+(i%2)*4;c.A.push(mcPut(c,0,i%4?'militia':'knight',x+Math.cos(a)*r,z+Math.sin(a)*r,0));}c.B=meArmy(c,c.w,'militia',x+20,z,6,3,4,0);c.beam=mcBeam(c,x,z,200,colors[0]);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);for(const b of c.B){mcMove(b,b.x0+c.t*9,b.z0+Math.sin(c.t+b.x0)*3,dt,9);}for(const a of c.A){mcFace(a,x,z);a.g.rotation.y+=Math.PI;a.cdMax=1.4;a.cd=c.t>4.6&&((c.t+a.x0)%1.4)<.5?1.4:0;}c.beam.material.opacity=Math.min(.38,Math.max(0,(c.t-4.6)*.15));if(c.t>4.6)once('cry',()=>{snd2(c,'battleCry',.05);flash(.4);});
+    if(i===0){E.set(x+lerp(14,40,q),y+lerp(4,8,q),z+lerp(30,20,q));G.set(x+lerp(10,26,q),y+3,z);}
+    else if(i===1){meOrbit(E,G,x,y,z,s*.12,lerp(40,30,q),lerp(4,10,q),lerp(6,16,q));}
+    else meOrbit(E,G,x,y,z,1.1+s*.05,lerp(40,90,cl01(s/8)),lerp(14,50,cl01(s/8)),lerp(16,10,cl01(s/8)));}},
+  lose:{title:'戰敗',sub:'山丘之王：古碑落入敵手',lines:meL('我們守不住山頂，士兵們一步步退下山丘。','古碑換上了敵人的顏色，天下之主不是我們。'),
+   stage(c){const [x,z]=c.F;c.M=meMark(c,x,z,0,true);c.A=meArmy(c,0,'militia',x-8,z,6,3,4,Math.PI);c.B=[];for(let i=0;i<14;i++){const a=i/14*6.283;c.B.push(mcPut(c,c.w,i%3?'militia':'knight',x+Math.cos(a)*34,z+Math.sin(a)*34,0));}c.beam=mcBeam(c,x,z,200,colors[c.w]);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);for(const [n,b] of c.B.entries()){const a=n/14*6.283,r=lerp(34,13,cl01(c.t/6));mcMove(b,x+Math.cos(a)*r,z+Math.sin(a)*r,dt,8);}for(const a of c.A)mcMove(a,a.x0-c.t*5,a.z0,dt,5);if(c.t>5.2)once('flip',()=>{meTint(c.M,c.w);flash(.35);snd2(c,'cinemaDrum',.05);});c.beam.material.opacity=Math.min(.32,Math.max(0,(c.t-5.2)*.12));
+    if(i===0){E.set(x-lerp(30,22,q),y+lerp(3,4,q),z+lerp(8,4,q));G.set(x-8,y+3,z);}
+    else if(i===1){meOrbit(E,G,x,y,z,-s*.1,lerp(32,26,q),lerp(5,8,q),lerp(8,14,q));}
+    else meOrbit(E,G,x,y,z,2.2+s*.04,lerp(30,80,cl01(s/8)),lerp(10,44,cl01(s/8)),lerp(14,8,cl01(s/8)));}}},
+ cap:{
+  win:{title:'勝利',sub:'據點搶奪：所有烽火都是你的顏色',lines:meL('第一座、第二座、第三座烽火，全都點起了我們的顏色。','整片平原，從此只聽一個號令。'),
+   stage(c){const [x,z]=c.F;c.P=[-50,0,50].map(dz=>meMark(c,x,z+dz,c.w,false));c.Cv=meArmy(c,0,'lightcav',x-24,z-60,6,2,4,0);c.bm=c.P.map(m=>mcBeam(c,m.position.x,m.position.z,140,colors[0]));},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);const k=Math.min(2,Math.floor(c.t/3.2)),tz=z-50+k*50;for(const [n,a] of c.Cv.entries())mcMove(a,x-4+(n%2)*4,tz-6+(n/2|0)*4+(c.t>9.6?Math.sin(c.t+n)*3:0),dt,18);
+    for(let j=0;j<3;j++)if(c.t>j*3.2+2.6)once('p'+j,()=>{meTint(c.P[j],0);flash(.4);snd2(c,'convert',.05);snd2(c,'trumpet',.05);});for(let j=0;j<3;j++)c.bm[j].material.opacity=c.t>j*3.2+2.6?Math.min(.3,(c.t-j*3.2-2.6)*.2):0;
+    const L=c.Cv[2].g.position;if(i<2){E.set(L.x+lerp(-20,-14,q),L.y+lerp(4,6,q),L.z-lerp(18,12,q));G.set(L.x,L.y+3,L.z+4);snd2(c,'hoof',.2);}
+    else meOrbit(E,G,x,y,z,-.6+s*.05,lerp(60,120,cl01(s/8)),lerp(20,70,cl01(s/8)),4);}},
+  lose:{title:'戰敗',sub:'據點搶奪：平原落入敵手',lines:meL('一座接一座的烽火，被敵人奪走。','平原上再也看不到我們的旗。'),
+   stage(c){const [x,z]=c.F;c.P=[-50,0,50].map(dz=>meMark(c,x,z+dz,0,false));c.Df=[-50,0,50].map(dz=>meArmy(c,0,'militia',x-3,z+dz,3,3,3,Math.PI/2));for(const L of c.Df)for(const a of L)a.mhp=1;c.En=[-50,0,50].map(dz=>meArmy(c,c.w,'knight',x+26,z+dz,3,3,4,-Math.PI/2));for(const L of c.En)for(const a of L)a.immortal=true;c.bm=c.P.map(m=>mcBeam(c,m.position.x,m.position.z,140,colors[c.w]));},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);for(let j=0;j<3;j++){if(c.t>j*3)mcFight(c,[c.Df[j],c.En[j]],dt,14);if(c.t>j*3+3)once('p'+j,()=>{meTint(c.P[j],c.w);flash(.3);snd2(c,'alarm',.05);});c.bm[j].material.opacity=c.t>j*3+3?Math.min(.28,(c.t-j*3-3)*.2):0;}
+    const k=Math.min(2,Math.floor(c.t/3)),tz=z-50+k*50;if(i<2){E.set(x-lerp(22,16,q),y+lerp(5,7,q),lerp(E.z||tz+14,tz+14,.05));G.set(x+4,y+3,tz);}
+    else meOrbit(E,G,x,y,z,3.4+s*.05,lerp(60,120,cl01(s/8)),lerp(20,70,cl01(s/8)),4);}}},
+ wonder:{
+  win:{title:'勝利',sub:'奇觀競賽：世界第一座奇觀屬於你',lines:meL('最後一塊石頭放上了塔頂。','世界奇觀完工了，所有國家都會記得這個名字。'),
+   stage(c){const [x,z]=c.F;const b=mcBld(c,0,'wonder',x,z);c.W=b;if(b){c.ws=b.g.scale.y;b.g.scale.y=c.ws*.88;}c.V=[];for(let i=0;i<14;i++){const a=i/14*6.283,v=mcPut(c,0,'villager',x+Math.cos(a)*26,z+Math.sin(a)*26,0);mcFace(v,x,z);c.V.push(v);}c.beam=mcBeam(c,x,z,220,0xffe08a);c.f=meFlag(c,0,x+20,z+20,14,9,32,.6);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u),gr=cl01((c.t-1)/3.2);if(c.W)c.W.g.scale.y=c.ws*lerp(.88,1,ez5(gr));for(const v of c.V){v.cdMax=1;v.cd=gr<1&&((c.t*1.3+v.x0)%1)<.35?1:0;}if(gr<1)snd2(c,'build',.3);if(gr>=1)once('done',()=>{flash(.9);c.shake=1;snd2(c,'complete',.05);snd2(c,'bellTown',.05);});c.beam.material.opacity=gr>=1?Math.min(.38,(c.t-4.2)*.25):0;meRaise(c.f,ez5(cl01((c.t-4.5)/4)));if(c.t>5&&Math.random()<dt*2.2){meFire(c,x,y,z,3);snd2(c,'blast',.4);}
+    if(i===0){E.set(x+lerp(40,30,q),y+lerp(2.5,4,q),z+lerp(-12,-6,q));G.set(x,y+lerp(18,30,q),z);}
+    else if(i===1){meOrbit(E,G,x,y,z,.4+s*.1,lerp(60,50,q),lerp(10,16,q),22);}
+    else meOrbit(E,G,x,y,z,1+s*.05,lerp(60,120,cl01(s/8)),lerp(18,60,cl01(s/8)),26);}},
+  lose:{title:'戰敗',sub:'奇觀競賽：別人先完成了奇觀',lines:meL('我們的工地還搭著鷹架，最後一塊石頭始終沒能放上去。','遠方，敵國的奇觀已經點亮了天空。'),
+   stage(c){const [x,z]=c.F;const b=mcBld(c,0,'wonder',x,z);if(b)b.g.scale.y*=.45;c.V=[];for(let i=0;i<8;i++){const a=i/8*6.283;c.V.push(mcPut(c,0,'villager',x+Math.cos(a)*24,z+Math.sin(a)*24,a));}const e=mcBld(c,c.w,'wonder',x+150,z-40);c.ex=[x+150,z-40];c.beam=mcBeam(c,x+150,z-40,260,colors[c.w]);c.f=meFlag(c,c.w,x+168,z-22,16,10,34,-.4);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u),[ex,ez]=c.ex,ey=height(ex,ez);c.beam.material.opacity=Math.min(.4,c.t*.06);meRaise(c.f,1);if(c.t>4.6)once('far',()=>{snd2(c,'bellTown',.05);});
+    if(i===0){meOrbit(E,G,x,y,z,2.8+s*.05,lerp(44,36,q),lerp(5,8,q),10);snd2(c,'wind',2);}
+    else if(i===1){E.set(x-lerp(30,40,q),y+lerp(6,14,q),z+lerp(24,30,q));G.set(lerp(x,ex,q),lerp(y+10,ey+30,q),lerp(z,ez,q));}
+    else{E.set(x-40+s*1.5,y+lerp(14,24,cl01(s/8)),z+30);G.set(ex,ey+30,ez);}}}},
+ relic:{
+  win:{title:'勝利',sub:'搶奪聖物：所有聖物都在你的修道院',lines:meL('最後一件聖物，被抬進了我們的修道院。','所有的天命，都歸於一國。'),
+   stage(c){const [x,z]=c.F;mcBld(c,0,'temple',x+20,z);c.ch=[];for(let i=0;i<4;i++){const a=i/4*3.14-1.57;c.ch.push(mcChest(c,x+20+Math.cos(a)*16,z+Math.sin(a)*16,true));}c.R=mcChest(c,x-30,z,true);c.Mk=meArmy(c,0,'monk',x-26,z-2,4,4,2.2,Math.PI/2);c.bm=mcBeam(c,x+20,z,200,0xfff0b0);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);for(const [n,m] of c.Mk.entries())mcMove(m,lerp(x-26,x+6,cl01(c.t/5.5))+(n%2)*2,z-2+(n%4)*1.4,dt,7);const A=c.Mk[1].g.position,B=c.Mk[2].g.position;if(c.t<5.8){c.R.position.set((A.x+B.x)/2,height(A.x,A.z)+2.6,(A.z+B.z)/2);c.R.scale.setScalar(.6);}else once('in',()=>{c.R.visible=false;flash(.8);snd2(c,'convert',.05);snd2(c,'bellTown',.05);});
+    c.bm.material.opacity=c.t>5.8?Math.min(.42,(c.t-5.8)*.25):0;for(const k of c.ch)if(k.userData.light)k.userData.light.material.opacity=.3+Math.sin(c.t*3+k.position.x)*.1;
+    if(i===0){const P=c.R.position;E.set(P.x+lerp(-10,-4,q),P.y+lerp(2,3,q),P.z+lerp(10,8,q));G.set(P.x,P.y,P.z);}
+    else if(i===1){E.set(x+lerp(-12,0,q),y+lerp(5,9,q),z+lerp(30,36,q));G.set(x+20,y+lerp(6,14,q),z);}
+    else meOrbit(E,G,x+20,y,z,1.4+s*.05,lerp(40,90,cl01(s/8)),lerp(10,46,cl01(s/8)),lerp(18,26,cl01(s/8)));}},
+  lose:{night:1,title:'戰敗',sub:'搶奪聖物：天命落入敵手',lines:meL('我們拚命追趕，卻追不回那些聖物。','天命，落進了敵人的修道院。'),
+   stage(c){const [x,z]=c.F;mcBld(c,c.w,'temple',x+40,z);c.R=mcChest(c,x+6,z,true);c.Mk=meArmy(c,c.w,'monk',x+2,z-2,4,4,2.2,-Math.PI/2);c.Gd=meArmy(c,c.w,'champion',x-6,z,5,5,3.5,Math.PI/2);for(const g of c.Gd)g.immortal=true;c.A=meArmy(c,0,'knight',x-40,z,5,5,4,Math.PI/2);for(const a of c.A)a.mhp=1;c.bm=mcBeam(c,x+40,z,200,colors[c.w]);},
+   shot(c,i,u,s,dt,E,G){const [x,z]=c.F,y=height(x,z),q=ez5(u);for(const [n,m] of c.Mk.entries())mcMove(m,lerp(x+2,x+30,cl01(c.t/7))+(n%2)*2,z-2+(n%4)*1.4,dt,6);const A=c.Mk[1].g.position,B=c.Mk[2].g.position;if(c.t<7.2){c.R.position.set((A.x+B.x)/2,height(A.x,A.z)+2.6,(A.z+B.z)/2);c.R.scale.setScalar(.6);}else once('in',()=>{c.R.visible=false;flash(.5);snd2(c,'convert',.05);});
+    if(c.t>1)mcFight(c,[c.A,c.Gd],dt,18);c.bm.material.opacity=c.t>7.2?Math.min(.4,(c.t-7.2)*.25):0;
+    if(i===0){E.set(x-lerp(56,44,q),y+3,z+lerp(-14,-8,q));G.set(x-20,y+3,z);snd2(c,'hoof',.2);}
+    else if(i===1){E.set(x+lerp(10,18,q),y+lerp(4,6,q),z+lerp(16,20,q));G.set(x+lerp(14,26,q),y+3,z);}
+    else meOrbit(E,G,x+40,y,z,3.6+s*.05,lerp(36,80,cl01(s/8)),lerp(10,40,cl01(s/8)),lerp(14,20,cl01(s/8)));}}}};
+
+function beginModeEnd(kind,winner,how){const ME=MODE_END[MODE][kind],S=sides[0];finishCinema();paused=true;selected.clear();foeSel.clear();foeBox.hidden=true;placing=null;mode=null;
+ const W=winner>0?winner:Math.max(1,sides.findIndex((s,i)=>i&&s.alive)),gr=ME.night?ME_G.night:ME_G[kind];
+ const D={END:1e9,title:ME.title,sub:ME.sub,lines:ME.lines,grade:gr.concat([gr[2]]),ember:kind==='win'?'255,210,120':'190,170,150',stage:ME.stage,shot:ME.shot,end:kind};
+ const el=document.createElement('div');el.id='cinema';el.className=kind;el.innerHTML='<style>'+CSS+ENDCSS+'</style><div class="grade g1"></div><div class="shade"></div><canvas class="ov"></canvas><div class="flash"></div><div class="bar top"></div><div class="bar bottom"></div><div class="chap"></div><div class="story"></div><div class="title"><b></b><i></i></div><div class="result"><dl></dl></div><div class="fade"></div>';el.querySelector('.title b').textContent=D.title;el.querySelector('.title i').textContent=D.sub;document.body.append(el);el.querySelector('.title').style.top='36%';document.body.classList.add('cinematic');overlay.style.display='none';
+ const dl=el.querySelector('dl');for(const [a,b] of [['遊戲模式',MODES[MODE]?.[0]||''],['遊戲時間',clockStr(gtime)],['擊殺敵軍',S.kills],['摧毀建築',S.razed]]){const d=document.createElement('div'),t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b;d.append(t,v);dl.append(d);}
+ const R=el.querySelector('.result'),b1=document.createElement('button'),b2=document.createElement('button');b1.textContent='再戰一局';b1.onclick=()=>location.reload();b2.textContent='留在戰場看看';R.append(b1,b2);
+ const c=cinema={bodies:[],el,start:null,shot:-1,line:-1,hid:[],flags:[],cast:{},todo:[],shake:0,spark:[],eye:V3(0,0,0),tgt:V3(0,0,0),roll:0,evt:{},mc:D,all:[],props:[],bld:[],off:[],t:0,w:W,kind};
+ b2.onclick=()=>{const off=c.off;finishCinema();try{fogStep(true);}catch(e){}overlay.style.display='none';for(const o of off)if(o.hp>0)o.g.visible=true;const b=document.createElement('button');b.id='again';b.textContent=D.title+'　·　再戰一局';b.style.cssText='position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:30;padding:10px 24px;font-size:16px';b.onclick=()=>location.reload();document.body.append(b);};
+ for(const u of units)if(u.g.visible){u.g.visible=false;c.off.push(u);}
+ try{c.F=mcSpot(c,190,500);const [x,z]=c.F;for(const b of buildings)if(b.g.visible&&Math.hypot(b.g.position.x-x,b.g.position.z-z)<(MODE==='wonder'&&kind==='lose'?260:130)){b.g.visible=false;c.off.push(b);}D.stage(c);}catch(e){console.warn(e);}gridUnits();try{for(let i=0;i<FN*FN;i++){fogS[i*2]=fogS[i*2+1]=1;fogData[i*4]=fogData[i*4+1]=255;}fogTex.needsUpdate=true;}catch(e){}
+ c.sound=true;(kind==='win'?scoreReady:sadReady).then(b=>{if(cinema===c&&b)c.score=audio.score(b,kind==='win'?58:0);});}
+{const _be=beginEnding;beginEnding=function(kind,winner,how){if((kind==='win'||kind==='lose')&&MODE&&MODE!=='std'&&MODE_END[MODE]&&!NET.mode){if(ACC.cur){const A=accAll(),a=A[ACC.cur];if(a&&!window.__rec){window.__rec=1;a.games++;if(kind==='win')a.wins++;else a.losses++;accPut(A);}}try{return beginModeEnd(kind,winner,how);}catch(e){console.warn(e);}}return _be(kind,winner,how);};}
 // 自動順暢：偵測到卡頓就自動一階一階降低畫質（玩家自己選過畫質就不動）
 {let manual=false;try{manual=!!localStorage.getItem('e3d-quality');}catch(e){}
  $('quality').addEventListener('change',e=>{if(e.isTrusted)manual=true;});
@@ -3026,8 +3137,7 @@ function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();cinema.enter
  requestAnimationFrame(watch);}
 // 選單畫面蓋住整個遊戲時不畫 3D，選單才不會卡
 {const _r=renderer.render.bind(renderer),ss=$('startScreen');renderer.render=function(s,c){if(!cinema&&!gameOn&&ss&&ss.style.display!=='none'&&getComputedStyle(ss).display!=='none'&&s===scene)return;return _r(s,c);};}
-// 動畫播放時太卡：自動降低解析度，播完恢復
-{let orig=null,last=0,acc=0,n=0;function w(now){requestAnimationFrame(w);if(!cinema){if(orig!=null){renderer.setPixelRatio(orig);orig=null;dispatchEvent(new Event('resize'));}last=0;acc=0;n=0;return;}if(last){const dt=now-last;if(dt<1500){acc+=dt;n++;}}last=now;if(acc<1500)return;const fps=n*1000/acc;acc=0;n=0;if(fps<24){const pr=renderer.getPixelRatio();if(orig==null)orig=pr;if(pr>.45){renderer.setPixelRatio(Math.max(.45,pr*.7));dispatchEvent(new Event('resize'));}}}requestAnimationFrame(w);}
+
 {const _fr=frame,ss=$('startScreen');frame=function(now){if(!cinema&&!gameOn&&ss&&ss.style.display!=='none'&&getComputedStyle(ss).display!=='none'){requestAnimationFrame(frame);return;}return _fr(now);};}
 // 偵測瀏覽器沒開顯示卡加速（用 CPU 模擬繪圖，整個遊戲都會很卡）
 {let gpu='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));}catch(e){}

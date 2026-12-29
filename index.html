@@ -3029,6 +3029,12 @@ function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();cinema.enter
 // 動畫播放時太卡：自動降低解析度，播完恢復
 {let orig=null,last=0,acc=0,n=0;function w(now){requestAnimationFrame(w);if(!cinema){if(orig!=null){renderer.setPixelRatio(orig);orig=null;dispatchEvent(new Event('resize'));}last=0;acc=0;n=0;return;}if(last){const dt=now-last;if(dt<1500){acc+=dt;n++;}}last=now;if(acc<1500)return;const fps=n*1000/acc;acc=0;n=0;if(fps<24){const pr=renderer.getPixelRatio();if(orig==null)orig=pr;if(pr>.45){renderer.setPixelRatio(Math.max(.45,pr*.7));dispatchEvent(new Event('resize'));}}}requestAnimationFrame(w);}
 {const _fr=frame,ss=$('startScreen');frame=function(now){if(!cinema&&!gameOn&&ss&&ss.style.display!=='none'&&getComputedStyle(ss).display!=='none'){requestAnimationFrame(frame);return;}return _fr(now);};}
+// 偵測瀏覽器沒開顯示卡加速（用 CPU 模擬繪圖，整個遊戲都會很卡）
+{let gpu='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));}catch(e){}
+ window.__gpu=gpu;
+ if(/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(gpu)){const q=$('quality');if([...q.options].some(o=>o.value==='lite')){q.value='lite';q.dispatchEvent(new Event('change'));}
+  const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100000;max-width:92vw;background:#3a1408f0;color:#ffe3b0;border:1px solid #e0904a;border-radius:10px;padding:10px 16px;font:14px/1.55 sans-serif;text-align:center';
+  d.innerHTML='⚠ 你的瀏覽器沒有使用顯示卡，遊戲會非常卡。<br>Chrome：右上角「⋮」→ 設定 → 系統 → 打開「使用圖形加速功能（如果可用）」→ 按「重新啟動」。<br><button style="margin-top:6px;padding:4px 14px">知道了</button>';d.querySelector('button').onclick=()=>d.remove();document.body.append(d);}}
 // ═════════ 全軍集合點：練好的兵自動到同一個地方排好 ═════════
 let armyRally=null,rallyN=0,rallyPick=false,rallyT=new Map();
 function defRally(){const b=own(0,'base')[0];if(!b)return null;const p=b.g.position,L=Math.hypot(p.x,p.z)||1;return {x:p.x-p.x/L*60,z:p.z-p.z/L*60};}

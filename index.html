@@ -2761,7 +2761,7 @@ setInterval(()=>{if(gStep<0||!gameOn||ended)return;const S=gSteps();if(S[gStep].
 {const pb=[...$('panel').querySelectorAll('button')].find(b=>b.textContent==='重新開始');const gb=document.createElement('button');gb.type='button';gb.textContent='新手引導';gb.onclick=()=>{$('panel').classList.add('collapsed');gStart();};if(pb)pb.before(gb);else $('panel').append(gb);}
 // ═════════ 遊戲模式（世紀帝國 II）：標準、死鬥、弒君、山丘之王、據點搶奪、奇觀競賽、搶奪聖物 ═════════
 let MODE='std';const MS={pts:[],hold:{},score:{},owner:[],relicT:0,R0:0,lastG:0,armyT:0,crowns:[]};
-const MODES={std:['標準（征服）','打敗所有敵人，或建成奇觀、收集聖物'],dm:['死鬥','開局每種資源 20000，全部帝王時代，直接開打'],reg:['弒君','每國有一位國王，國王被殺就輸；殺光敵方國王就贏'],koth:['山丘之王','佔領地圖中央的紀念碑，連續守住 4 分鐘獲勝'],cap:['據點搶奪','地圖上有 3 個據點，佔越多分數漲越快，先到 600 分獲勝'],wonder:['奇觀競賽','不能互相攻擊，最先蓋好世界奇觀的國家獲勝'],relic:['搶奪聖物','每國有修道院和 3 名僧侶，搶到所有聖物並守住 1 分鐘獲勝']};
+const MODES={std:['標準（征服）','打敗所有敵人，或建成奇觀、收集聖物'],dm:['死鬥','開局每種資源 20000，全部帝王時代，直接開打'],reg:['弒君','每國有一位國王，國王被殺就輸；殺光敵方國王就贏'],koth:['山丘之王','佔領地圖中央的紀念碑，連續守住 4 分鐘獲勝'],cap:['據點搶奪','地圖上有 3 個據點，佔越多分數漲越快，先到 600 分獲勝'],wonder:['奇觀競賽','不能互相攻擊，最先蓋好世界奇觀的國家獲勝'],relic:['搶奪聖物','每國有修道院和 3 名僧侶，搶到所有聖物並守住 1 分鐘獲勝'],sd:['猝死','只有一座城鎮中心，被摧毀就直接輸，不能再蓋新的'],ew:['帝國戰爭','開局就有 20 名村民、軍事建築和大量資源，直接進入中後期']};
 const team=s=>s===0||isAlly(s)?0:s,teamName=t=>t===0?'我方':factionCivs[t].name;
 const oMode=oS('遊戲模式',Object.entries(MODES).map(([k,[n]],i)=>[k,n,!i]));oMode.title='';
 const modeHint=document.createElement('div');modeHint.style.cssText='grid-column:1/-1;color:#cdb98c;font-size:13px;margin:-2px 0 4px';oMode.after(modeHint);const mh=()=>modeHint.textContent=MODES[oMode.value][1];oMode.onchange=mh;mh();
@@ -2785,11 +2785,14 @@ function setupMode(m){clearMode();MODE=m;const live=sides.map((S,i)=>i).filter(i
  if(m==='cap'){addPoint(river(-380)-120,-380,false);addPoint(river(0)+120,0,false);addPoint(river(380)-120,380,false);}
  if(m==='wonder')for(const s of live){const S=sides[s];S.wood+=1500;S.gold+=1500;S.stone+=1500;S.food+=600;}
  if(m==='relic'){for(const s of live){const p=nearHome(s,'temple',34);if(p)placeB(s,'temple',p[0],p[1],0,true);const [x,z]=homes[s];for(let i=0;i<3;i++)newUnit(s,'monk',x+8+i*3,z+16);}MS.R0=relics.filter(r=>!r.gone).length;}
+ if(m==='sd'){MS.tc={};for(const s of live){const b=buildings.find(b=>b.s===s&&b.k==='base');if(b)MS.tc[s]=b;}}
+ if(m==='ew')for(const s of live){const S=sides[s];S.food+=1200;S.wood+=1200;S.gold+=900;S.stone+=400;const [x,z]=homes[s];for(const k of ['house','house','house','house','mill','lumbercamp','miningcamp','barracks','range','stable','smith','market']){const p=nearHome(s,k,40+Math.random()*30);if(p)placeB(s,k,p[0],p[1],0,true);}const vs=units.filter(u=>u.s===s&&u.k==='villager').length;for(let i=vs;i<20;i++)newUnit(s,'villager',x+Math.cos(i)*16,z+Math.sin(i)*16);for(let i=0;i<4;i++)newUnit(s,i<2?'militia':'archer',x+20+i*3,z-14);}
  MS.lastG=gtime;MS.armyT=gtime+40;gridUnits();buildGrid();bDirty=true;modeDraw();if(m!=='std')note('遊戲模式：'+MODES[m][0]+'　'+MODES[m][1],'#ffe07a');}
 // ── 畫面上的目標面板 ──
 const modeBox=document.createElement('div');modeBox.id='modeBox';modeBox.style.cssText='position:fixed;left:10px;top:46px;z-index:4;display:none;min-width:180px;max-width:260px;background:#120c07d0;border:1px solid #a8884e;border-radius:8px;padding:6px 10px;color:#f3e6c6;font-size:13px;line-height:1.5;pointer-events:none';document.body.append(modeBox);
 const mCss=document.createElement('style');mCss.textContent='#modeBox b{color:#ffe29a;display:block}#modeBox .bar{height:5px;background:#3a2a18;border-radius:3px;margin:2px 0 4px}#modeBox .bar i{display:block;height:100%;border-radius:3px}body.mobile #modeBox{top:40px;left:118px;font-size:11.5px;min-width:0;max-width:200px}';document.head.append(mCss);
 function modeDraw(){if(MODE==='std'||!gameOn){modeBox.style.display='none';return;}modeBox.style.display='block';const L=[];const add=(t,c)=>L.push([t,c]);const bar=(f,c)=>L.push(['',c,f]);
+ if(MODE==='sd'&&MS.tc)for(const [k,b] of Object.entries(MS.tc)){const si=+k;if(sides[si]&&sides[si].alive&&(!b||b.hp<=0||!buildings.includes(b))){note((si?factionCivs[si].name+'的':'我方')+'城鎮中心被摧毀了！',teamCss(si));delete MS.tc[k];defeat(si);}}
  if(MODE==='koth'){const p=MS.pts[0];add(p&&p.own>=0?'紀念碑：'+teamName(p.own)+' 佔領中':'紀念碑：無人佔領',p&&p.own>=0?teamCss(p.own):null);if(p&&p.own>=0){add('剩下 '+Math.max(0,Math.ceil(240-p.t))+' 秒');bar(p.t/240,teamCss(p.own));}}
  if(MODE==='cap'){const T0=Object.entries(MS.score).sort((a,b)=>b[1]-a[1]);add('據點：'+MS.pts.map(p=>p.own<0?'○':p.own===0?'●我':'●'+factionCivs[p.own].name.slice(0,2)).join(' '));for(const [t,v] of T0.slice(0,4)){add(teamName(+t)+'：'+Math.floor(v)+' / 600',teamCss(+t));bar(v/600,teamCss(+t));}}
  if(MODE==='reg'){const K=units.filter(u=>u.king&&u.hp>0);add('存活的國王：'+K.length);const mine=K.find(u=>u.s===0);add(mine?'我方國王生命 '+Math.ceil(mine.hp)+' / '+mine.max:'我方國王已陣亡',mine?'#a8ff8a':'#ff8a7a');}
@@ -2802,6 +2805,7 @@ function modeTick(){if(!gameOn||ended||paused)return;const dt=Math.max(0,Math.mi
  for(const p of MS.pts){const cnt={};for(const u of units){if(u.hp<=0||u.in||!sides[u.s].alive)continue;const dx=u.g.position.x-p.x,dz=u.g.position.z-p.z;if(dx*dx+dz*dz<p.R*p.R){const t=team(u.s);cnt[t]=(cnt[t]||0)+1;}}const ts=Object.keys(cnt).map(Number);
   let o=p.own;if(ts.length===1)o=ts[0];else if(!ts.length)o=p.own;else o=-2;if(o!==p.own&&o!==-2){if(p.own!==-1||o>=0){note(MODE==='koth'?(teamName(o)+'佔領了紀念碑！'):(teamName(o)+'佔領了一個據點'),teamCss(o));audio.play(o===0?'convert':'alarm',null,2);}p.own=o;p.t=0;}
   const c=p.own>=0?new T.Color(teamCss(p.own)):new T.Color(o===-2?0xff5040:0xdddddd);p.g.userData.fm.color.copy(c);p.g.userData.rm.color.copy(c);if(p.own>=0&&o!==-2)p.t+=dt;}
+ if(MODE==='sd'&&MS.tc)for(const [k,b] of Object.entries(MS.tc)){const si=+k;if(sides[si]&&sides[si].alive&&(!b||b.hp<=0||!buildings.includes(b))){note((si?factionCivs[si].name+'的':'我方')+'城鎮中心被摧毀了！',teamCss(si));delete MS.tc[k];defeat(si);}}
  if(MODE==='koth'){const p=MS.pts[0];if(p&&p.own>=0&&p.t>=240)finish(p.own===0?0:p.own,'山丘之王');}
  if(MODE==='cap'){for(const p of MS.pts)if(p.own>=0)MS.score[p.own]=(MS.score[p.own]||0)+dt;for(const [t,v] of Object.entries(MS.score))if(v>=600){finish(+t===0?0:+t,'據點搶奪');break;}}
  if(MODE==='reg'){for(const s of sides.map((S,i)=>i))if(s<=nFoes&&sides[s].alive&&!units.some(u=>u.king&&u.s===s&&u.hp>0)){note((s?factionCivs[s].name+'的':'我方')+'國王陣亡了！',teamCss(s));defeat(s);}
@@ -2817,6 +2821,7 @@ setInterval(modeTick,500);
 {const _h=hurt;hurt=function(o,n,src){if(MODE==='wonder'&&src&&src.s!==o.s)return;return _h(o,n,src);};}
 {const _go=go.onclick;go.onclick=e=>{const ok=pick.value!=='';_go(e);if(ok&&!window.__resuming)setupMode(oMode.value);};}
 {const _dm=drawMap;drawMap=function(){_dm();if(!MS.pts.length)return;const M=wm.width,m=M/(2*PL),X=v=>(v+PL)*m;for(const p of MS.pts){wc.beginPath();wc.arc(X(p.x),X(p.z),MODE==='koth'?6:4.5,0,7);wc.fillStyle=p.own>=0?teamCss(p.own):'#ffffff';wc.fill();wc.lineWidth=2;wc.strokeStyle='#000';wc.stroke();}};}
+{const _pb=placeB;placeB=function(s,k,x,z,rot,free){if(MODE==='sd'&&k==='base'&&gameOn&&!free){if(s===0)note('猝死模式不能再蓋城鎮中心','#ff9a7a');return null;}return _pb(s,k,x,z,rot,free);};}
 // ═════════ 國王造型：紅袍、白鬍子、金冠、權杖（取代拿棍子＋黃色三角形） ═════════
 {const _up=unitParts,cache=new Map();
  const robe=g=>{g=g.clone();const c=g.attributes.color;if(!c)return g;const a=c.array.slice(),P=g.attributes.position;for(let i=0;i<c.count;i++){if(P.getY(i)>1.53)continue;const r=a[i*3],gg=a[i*3+1],b=a[i*3+2],l=.3*r+.59*gg+.11*b;if(r>=.28&&gg>=.14){if(r>.9&&gg>.8){a[i*3]=1;a[i*3+1]=.62;a[i*3+2]=.12;}continue;}if(l<.004)continue;a[i*3]=Math.min(1,l*3.4+.035);a[i*3+1]=l*.18;a[i*3+2]=l*.28;}g.setAttribute('color',new T.BufferAttribute(a,3));return g;};
@@ -2845,7 +2850,7 @@ const HILLS=[];
 {const _h=height;height=function(x,z){const v=_h(x,z);if(!HILLS.length||v<0)return v;let add=0;for(const H of HILLS){const d=Math.hypot(x-H.x,z-H.z);if(d<H.r){const q=d<H.r*.28?1:1-(d-H.r*.28)/(H.r*.72),s=q*q*(3-2*q);add+=H.h*s;}}return v+add;};}
 function reground(H){try{const geo=ground.geometry,pos=geo.attributes.position,W=361,r=H.r+12;const i0=Math.max(0,Math.floor((H.x-r+1800)/10)),i1=Math.min(W-1,Math.ceil((H.x+r+1800)/10)),j0=Math.max(0,Math.floor((H.z-r+1800)/10)),j1=Math.min(W-1,Math.ceil((H.z+r+1800)/10));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*W+i,x=pos.getX(k),z=-pos.getY(k);pos.setZ(k,inRiver(x,z,6)?-5:height(x,z));}pos.needsUpdate=true;geo.computeVertexNormals();
- for(const n of resources){const p=n.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r)p.y=height(p.x,p.z);}for(const u of units){const p=u.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r)p.y=height(p.x,p.z);}for(const b of buildings){const p=b.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r)p.y=height(p.x,p.z);}natureDirty=true;grassDirty=true;}catch(e){console.warn('hill',e);}}
+ for(const n of resources){const p=n.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r){p.y=height(p.x,p.z);n.g.updateMatrix();}}for(const u of units){const p=u.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r)p.y=height(p.x,p.z);}for(const b of buildings){const p=b.g.position;if(Math.hypot(p.x-H.x,p.z-H.z)<r)p.y=height(p.x,p.z);}natureDirty=true;grassDirty=true;}catch(e){console.warn('hill',e);}}
 function addHill(x,z,r,h){const H={x,z,r,h};HILLS.push(H);reground(H);return H;}
 function dropHill(H){const i=HILLS.indexOf(H);if(i<0)return;HILLS.splice(i,1);reground(H);}
 // 據點旗：沒人佔領時是白旗，被佔領就換成那一國的帝國旗
@@ -3240,6 +3245,32 @@ function beginModeEnd(kind,winner,how){const ME=MODE_END[MODE][kind],S=sides[0];
  for(const k of ['a','b','c','d']){const s=document.createElement('span');s.className='cn '+k;P.append(s);}
  const sub=document.createElement('div');sub.className='sSub';sub.textContent='文明戰役';const dv=document.createElement('div');dv.className='sDiv';dv.textContent='◆ 選擇你的帝國 ◆';
  P.append(h,sub,dv);for(const e of [...ov.querySelectorAll(':scope>.seg'),ov.querySelector(':scope>.g'),ov.querySelector(':scope>.cd')])if(e)P.append(e);go.classList.add('sGo');P.append(go);try{if(typeof netBox!=='undefined'&&netBox)P.append(netBox);}catch(e){}try{const l=oMode.previousElementSibling;if(l&&l.tagName==='SPAN')l.style.display='none';}catch(e){}}
+// ═════════ 世紀帝國式開局：每一國家門口都有一樣的資源配置（公平） ═════════
+function aoeStart(){let sd=97;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const pool={},act={};for(const n of resources){if(!['tree','gold','stone','berry'].includes(n.kind))continue;const P=n.g.position,out=!inPlay(P.x,P.z,40);if(n.kind==='tree'?out:(n.amount<=0&&out)){(pool[n.kind]=pool[n.kind]||[]).push(n);}else if(n.amount>0&&!act[n.kind])act[n.kind]=n;}
+ const AM={tree:100,gold:800,stone:350,berry:125},used=[];
+ const ok=(x,z)=>!inRiver(x,z,8)&&roadDistance(x,z)>12&&inPlay(x,z,30)&&!buildings.some(b=>Math.hypot(b.g.position.x-x,b.g.position.z-z)<(b.k==='base'?24:10))&&used.every(([a,b])=>Math.hypot(a-x,b-z)>3.2);
+ const put=(kind,x,z)=>{const L=pool[kind];if(!L||!L.length||!ok(x,z))return false;const n=L.pop();n.g.position.set(x,height(x,z),z);n.g.updateMatrix();n.amount=AM[kind];if(n.home)n.home=null;if(act[kind])n.g.visible=act[kind].g.visible;indexNode(n);used.push([x,z]);return true;};
+ const clump=(kind,cx,cz,k,sp)=>{let c=0;for(let i=0;i<k*4&&c<k;i++){const a=i*2.4,r=Math.sqrt(i+.5)*sp;if(put(kind,cx+Math.cos(a)*r,cz+Math.sin(a)*r))c++;}return c;};
+ const spot=(x,z,ang,r)=>{for(let t=0;t<14;t++){const a=ang+(t%2?1:-1)*Math.ceil(t/2)*.22,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(ok(px,pz))return [px,pz];}return null;};
+ for(let s=0;s<7;s++){const S=sides[s];if(!S||!S.alive)continue;const [x,z]=homes[s],f=Math.atan2(-z,-x);
+  // 取走家門口附近原本亂放的資源，換成固定配置
+  for(const n of resources){if(!['gold','stone','berry'].includes(n.kind)||n.amount<=0)continue;const P=n.g.position;if(Math.hypot(P.x-x,P.z-z)<90){n.amount=0;n.g.visible=false;(pool[n.kind]=pool[n.kind]||[]).push(n);}}
+  const plan=[['berry',f-1.25,30,6,3.6],['gold',f+1.9,36,7,3.2],['gold',f-2.6,66,5,3.2],['stone',f+2.9,50,5,3.2]];
+  for(const [k,a,r,n,sp] of plan){const p=spot(x,z,a,r);if(p)clump(k,p[0],p[1],n,sp);}
+  // 後方一片樹林＋幾棵零星的樹
+  for(let i=0;i<34;i++){const a=f+Math.PI+(-.75+1.5*i/34),r=60+(i%3)*5+rn()*4;put('tree',x+Math.cos(a)*r,z+Math.sin(a)*r);}
+  for(let i=0;i<3;i++){const a=f+1+i*1.6,r=26+rn()*4;put('tree',x+Math.cos(a)*r,z+Math.sin(a)*r);}}
+ natureDirty=grassDirty=true;buildGrid();gridUnits();}
+{const _sg=startGame;startGame=function(...a){const r=_sg.apply(this,a);try{aoeStart();}catch(e){console.warn('aoeStart',e);}return r;};}
+// ═════════ 可以安裝成 App（GitHub Pages／Netlify 上有效） ═════════
+if(!IS_CLAUDE_HOST()&&'serviceWorker' in navigator&&location.protocol==='https:'){try{const l=document.createElement('link');l.rel='manifest';l.href='./manifest.webmanifest';document.head.append(l);const m=document.createElement('meta');m.name='theme-color';m.content='#140e08';document.head.append(m);const a=document.createElement('link');a.rel='apple-touch-icon';a.href='./icon-192.png';document.head.append(a);navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){}
+ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.createElement('button');b.id='installApp';b.textContent='⬇ 安裝成 App';b.style.cssText='position:fixed;right:14px;top:14px;z-index:60;padding:8px 14px;background:linear-gradient(180deg,#e2bd62,#a07a30);color:#1a1208;border:1px solid #e9cf86;border-radius:4px;font-weight:700;cursor:pointer';b.onclick=async()=>{b.remove();dp.prompt();try{await dp.userChoice;}catch(e){}dp=null;};if(!gameOn)document.body.append(b);});}
+function IS_CLAUDE_HOST(){return !!(window.claude&&window.claude.use)||/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);}
+// ═════════ 開機片頭：像正式遊戲一樣先出現製作群與標題 ═════════
+if(!NETBOOT&&!RESUME){const d=document.createElement('div');d.id='splash';d.innerHTML=`<style>#splash{position:fixed;inset:0;z-index:99990;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:opacity .8s}#splash .a{color:#b89a5e;font:500 15px "Noto Serif TC",serif;letter-spacing:.8em;opacity:0;animation:spA 2.2s ease .2s forwards}#splash .b{opacity:0;display:flex;flex-direction:column;align-items:center;animation:spB 1.6s ease 2.3s forwards}#splash .b svg{width:110px;height:110px;filter:drop-shadow(0 0 24px rgba(240,190,90,.55))}#splash .b h1{margin:14px 0 0;font:900 54px "Noto Serif TC",serif;letter-spacing:.16em;background:linear-gradient(105deg,#7a5a20,#f8e2a0 30%,#b8893a 50%,#fff3c8 60%,#9a7030);-webkit-background-clip:text;background-clip:text;color:transparent}#splash .b i{font-style:normal;color:#c9ad72;letter-spacing:.6em;margin-top:8px;font-size:14px}#splash .s{position:absolute;bottom:24px;color:#6a5a3a;font-size:12px;letter-spacing:.2em}
+@keyframes spA{0%{opacity:0;transform:scale(.96)}25%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}@keyframes spB{from{opacity:0;transform:scale(1.12);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}</style>
+<div class="a">第 八 組　出 品</div><div class="b" style="position:absolute"><svg viewBox="0 0 100 100"><polygon points="14,70 14,38 32,55 50,22 68,55 86,38 86,70" fill="#f4ca5e" stroke="#7a5018" stroke-width="2"/><rect x="13" y="70" width="74" height="10" fill="#f4ca5e" stroke="#7a5018" stroke-width="2"/><circle cx="30" cy="75" r="3.2" fill="#c8282a"/><circle cx="50" cy="75" r="3.2" fill="#2a5ad0"/><circle cx="70" cy="75" r="3.2" fill="#2a9a50"/><circle cx="14" cy="38" r="4" fill="#f4ca5e"/><circle cx="50" cy="22" r="4" fill="#f4ca5e"/><circle cx="86" cy="38" r="4" fill="#f4ca5e"/></svg><h1>帝國戰線 3D</h1><i>文明戰役</i></div><div class="s">點一下跳過</div>`;
+ document.body.append(d);let done=false;const end=()=>{if(done)return;done=true;d.style.opacity=0;setTimeout(()=>d.remove(),800);};d.onclick=end;addEventListener('keydown',end,{once:true});setTimeout(end,5600);}
 // 自動順暢：偵測到卡頓就自動一階一階降低畫質（玩家自己選過畫質就不動）
 {let manual=false;try{manual=!!localStorage.getItem('e3d-quality');}catch(e){}
  $('quality').addEventListener('change',e=>{if(e.isTrusted)manual=true;});
@@ -3260,6 +3291,24 @@ function beginModeEnd(kind,winner,how){const ME=MODE_END[MODE][kind],S=sides[0];
  if(/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(gpu)){const q=$('quality');if([...q.options].some(o=>o.value==='lite')){q.value='lite';q.dispatchEvent(new Event('change'));}
   const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100000;max-width:92vw;background:#3a1408f0;color:#ffe3b0;border:1px solid #e0904a;border-radius:10px;padding:10px 16px;font:14px/1.55 sans-serif;text-align:center';
   d.innerHTML='⚠ 你的瀏覽器沒有使用顯示卡，遊戲會非常卡。<br>Chrome：右上角「⋮」→ 設定 → 系統 → 打開「使用圖形加速功能（如果可用）」→ 按「重新啟動」。<br><button style="margin-top:6px;padding:4px 14px">知道了</button>';d.querySelector('button').onclick=()=>d.remove();document.body.append(d);}}
+// ═════════ 流暢化：把整張地圖的樹、草、石頭切成區塊，只畫鏡頭看得到的那幾塊 ═════════
+{const HIDE=7,CELL=450,C=new Map();let scan=0;
+ function build(o,R){for(const m of R.parts)m.removeFromParent();R.parts=[];const n=o.count,e=o.instanceMatrix.array,col=o.instanceColor?o.instanceColor.array:null,cells=new Map();
+  for(let i=0;i<n;i++){const k=i*16;if(e[k]===0&&e[k+5]===0&&e[k+10]===0)continue;const key=Math.floor(e[k+12]/CELL)+','+Math.floor(e[k+14]/CELL);let L=cells.get(key);if(!L)cells.set(key,L=[]);L.push(i);}
+  for(const L of cells.values()){const m=new T.InstancedMesh(o.geometry,o.material,L.length);for(let j=0;j<L.length;j++){m.instanceMatrix.array.set(e.subarray(L[j]*16,L[j]*16+16),j*16);}if(col){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(L.length*3),3);for(let j=0;j<L.length;j++)m.instanceColor.array.set(col.subarray(L[j]*3,L[j]*3+3),j*3);}
+   m.userData.n=L.length;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.matrixAutoUpdate=false;m.matrix.copy(o.matrix);m.matrixWorld.copy(o.matrixWorld);m.computeBoundingSphere();m.frustumCulled=true;m.onBeforeRender=o.onBeforeRender;o.parent.add(m);R.parts.push(m);}
+  R.v=o.instanceMatrix.version;R.cv=o.instanceColor?o.instanceColor.version:0;R.n=n;R.t=performance.now();}
+ function give(o,R){for(const m of R.parts)m.removeFromParent();R.parts=[];o.layers.set(0);R.off=true;}
+ window.__cull=C;
+ const LODS=new Map();function mkLod(g){if(LODS.has(g))return LODS.get(g);let L=null;try{const tri=(g.index?g.index.count:g.attributes.position.count)/3;if(tri>=150){if(!g.boundingBox)g.computeBoundingBox();const d=g.boundingBox.getSize(new T.Vector3()).length();const s=simplify(g,d*.13);const t2=(s.index?s.index.count:s.attributes.position.count)/3;if(Object.keys(g.attributes).every(k=>s.attributes[k])&&t2<tri*.7)L=s;}}catch(e){}LODS.set(g,L);return L;}
+ let lodT=0;const FAR2=540*540;
+ function tick(){const now=performance.now();if(now>scan){scan=now+2500;scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&!C.has(o)&&o.parent&&o.count>=150&&o.instanceMatrix.count>=150){C.set(o,{parts:[],v:-1,hist:[],lod:mkLod(o.geometry)});}});}
+  for(const [o,R] of C){if(R.off)continue;if(!o.parent){give(o,R);C.delete(o);continue;}
+   const dirty=o.instanceMatrix.version!==R.v||o.count!==R.n||(o.instanceColor&&o.instanceColor.version!==R.cv);
+   if(dirty){if(now-R.t<350)continue;R.hist.push(now);R.hist=R.hist.filter(t=>now-t<3000);if(R.hist.length>5){give(o,R);continue;}build(o,R);o.layers.set(HIDE);}
+   const vis=o.visible;for(const m of R.parts)m.visible=vis;}
+  if(now>lodT){lodT=now+250;const cp=camera.position;for(const [o,R] of C){if(R.off)continue;for(const m of R.parts){const c=m.boundingSphere.center,dx=c.x-cp.x,dz=c.z-cp.z;const far=dx*dx+dz*dz>FAR2;if(R.lod)m.geometry=far?R.lod:o.geometry;else m.count=far?Math.max(1,Math.ceil(m.userData.n*.45)):m.userData.n;}}}}
+ const _fr=frame;frame=function(now){const r=_fr(now);try{tick();}catch(e){console.warn('cull',e);}return r;};}
 // ═════════ 全軍集合點：練好的兵自動到同一個地方排好 ═════════
 let armyRally=null,rallyN=0,rallyPick=false,rallyT=new Map();
 function defRally(){const b=own(0,'base')[0];if(!b)return null;const p=b.g.position,L=Math.hypot(p.x,p.z)||1;return {x:p.x-p.x/L*60,z:p.z-p.z/L*60};}

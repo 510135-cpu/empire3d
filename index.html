@@ -3065,7 +3065,7 @@ function mcFrame(now){const c=cinema,D=c.mc;if(c.start===null){c.start=now;c.las
 {const _cf=cinemaFrame;cinemaFrame=function(now){if(cinema&&cinema.mc){const r=mcFrame(now);nightFollow();return r;}return _cf(now);};}
 {const _fin=finishCinema;finishCinema=function(){const c=cinema;nightOff();if(c&&c.mc){if(c.hill)dropHill(c.hill);for(const b of c.bodies){b.g.removeFromParent();const k=bodies.indexOf(b);if(k>=0)bodies.splice(k,1);}for(const p of c.props)p.removeFromParent();for(const b of c.bld){b.g.removeFromParent();b.label?.remove();const k=buildings.indexOf(b);if(k>=0)buildings.splice(k,1);}buildGrid();bDirty=true;}return _fin();};}
 // 開始遊戲時才播：標準模式＝「進入新世界」，其他模式各自的電影
-function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();cinema.enter();}else beginModeCine(m);}
+function playModeCine(m){if(m==='std'||!MODE_CINE[m]){beginCinema();overlay.style.display='none';cinema.enter();}else beginModeCine(m);}
 {const _go=go.onclick;go.onclick=e=>{if(window.__resuming||NET.mode||gameOn||pick.value===''||window.__cineGo){window.__cineGo=false;return _go(e);}const m=oMode.value;window.__afterCine=()=>{window.__cineGo=true;go.onclick(e);};playModeCine(m);};}
 
 {const pre=()=>{try{if(oMode.value&&oMode.value!=='std')mcMusic(oMode.value);}catch(e){}};oMode.addEventListener('change',pre);setTimeout(pre,3000);}
@@ -3278,6 +3278,15 @@ if(!NETBOOT&&!RESUME){const d=document.createElement('div');d.id='splash';d.inne
 {const ARCH={'不列顛':0x9c4430,'法蘭克':0x94422e,'哥德':0x5a4638,'條頓':0x59453a,'維京':0x4f4034,'波斯':0xb26a44,'土耳其':0xad6340,'拜占庭':0xa6583c,'中國':0x3e4a4e,'日本':0x3a4448,'蒙古':0x9c8060,'匈奴':0x94785a},RC={};
  roofColor=function(s){const civ=factionCivs?.[s]?.name||'',k=s+'|'+civ;if(RC[k]!=null)return RC[k];const base=new T.Color(ARCH[civ]??0x7e4a36),team=new T.Color(colors[s]??0x888888);return RC[k]=base.lerp(team,.06).getHex();};}
 {const _sg=startGame;startGame=function(...a){try{designCache.clear();}catch(e){}return _sg.apply(this,a);};}
+// ═════════ 地面更像世紀帝國：建築四周踩出泥土、樹林底下落葉、礦場周圍翻開的土 ═════════
+function repaintGround(){try{const geo=ground.geometry,pos=geo.attributes.position,A=geo.attributes.aMix;if(!A)return;const mix=A.array,N=pos.count,W=361;
+ for(let i=0;i<N;i++){const x=pos.getX(i),z=-pos.getY(i);let dd=0;for(const [bx,bz] of homes)dd=Math.max(dd,1-ss(22,66,Math.hypot(x-bx,z-bz)));mix[i*3]=dd*.72;mix[i*3+2]=0;}
+ const stamp=(cx,cz,r,ch,val,soft)=>{const i0=Math.max(0,Math.floor((cx-r+1800)/10)),i1=Math.min(W-1,Math.ceil((cx+r+1800)/10)),j0=Math.max(0,Math.floor((cz-r+1800)/10)),j1=Math.min(W-1,Math.ceil((cz+r+1800)/10));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*10-1800,z=j*10-1800,d=Math.hypot(x-cx,z-cz);if(d>r)continue;const k=(j*W+i)*3+ch,w=val*(1-ss(r*soft,r,d));mix[k]=Math.min(ch===0?.92:1,Math.max(mix[k],w));}};
+ for(const n of resources){if(n.amount<=0)continue;const P=n.g.position;if(n.kind==='gold'||n.kind==='stone')stamp(P.x,P.z,13,0,.85,.35);else if(n.kind==='tree')stamp(P.x,P.z,11,2,.95,.4);else if(n.kind==='berry')stamp(P.x,P.z,8,2,.55,.4);}
+ for(const b of buildings){if(b.hp<=0||!b.g.visible)continue;const P=b.g.position,f=(FOOT[b.k]||8);if(b.k==='wall'||b.k==='palisade'||b.k==='farm')continue;stamp(P.x,P.z,f*.62+(b.k==='base'?18:7),0,b.k==='base'?.8:.62,.45);}
+ A.needsUpdate=true;}catch(e){console.warn('ground',e);}}
+{let last='';setInterval(()=>{if(!gameOn||cinema)return;const k=buildings.filter(b=>b.hp>0).length+'|'+resources.filter(n=>n.amount>0&&n.kind==='tree').length;if(k!==last){last=k;repaintGround();}},4000);}
+{const _sg=startGame;startGame=function(...a){const r=_sg.apply(this,a);repaintGround();return r;};}
 // ═════════ 開場動畫質感：底片顆粒、暗角、流動光暈 ═════════
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);const url=c.toDataURL();
  const st=document.createElement('style');st.textContent=`#cinema::before{content:'';position:absolute;inset:-60px;z-index:30;pointer-events:none;background:url(${url}) repeat;opacity:.075;mix-blend-mode:overlay;animation:cGrain .45s steps(5) infinite}

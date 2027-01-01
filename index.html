@@ -3274,6 +3274,10 @@ if(!NETBOOT&&!RESUME){const d=document.createElement('div');d.id='splash';d.inne
 // ═════════ 拿掉「時代」：所有國家一開場就全部解鎖，畫面上不再顯示時代 ═════════
 {const _sg=startGame;startGame=function(...a){const r=_sg.apply(this,a);try{const n0=note,p0=audio.play;note=()=>{};audio.play=()=>{};try{for(let s=0;s<sides.length;s++){const S=sides[s];if(!S||!S.alive)continue;for(const t of ['age1','age2','age3'])if(!S.techs.has(t))try{grant(s,t);}catch(e){}S.cache={};}}finally{note=n0;audio.play=p0;}}catch(e){console.warn('noage',e);}return r;};
  const st=document.createElement('style');st.textContent="#ageN{font-size:0!important}#ageN::after{content:'碎冠戰記';font-size:16px;letter-spacing:.2em}";document.head.append(st);}
+// ═════════ 建築外觀：屋頂改成各文明自己的建材顏色（隊伍色只留在旗幟、布幔上），更接近世紀帝國 ═════════
+{const ARCH={'不列顛':0x9c4430,'法蘭克':0x94422e,'哥德':0x5a4638,'條頓':0x59453a,'維京':0x4f4034,'波斯':0xb26a44,'土耳其':0xad6340,'拜占庭':0xa6583c,'中國':0x3e4a4e,'日本':0x3a4448,'蒙古':0x9c8060,'匈奴':0x94785a},RC={};
+ roofColor=function(s){const civ=factionCivs?.[s]?.name||'',k=s+'|'+civ;if(RC[k]!=null)return RC[k];const base=new T.Color(ARCH[civ]??0x7e4a36),team=new T.Color(colors[s]??0x888888);return RC[k]=base.lerp(team,.06).getHex();};}
+{const _sg=startGame;startGame=function(...a){try{designCache.clear();}catch(e){}return _sg.apply(this,a);};}
 // ═════════ 開場動畫質感：底片顆粒、暗角、流動光暈 ═════════
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);const url=c.toDataURL();
  const st=document.createElement('style');st.textContent=`#cinema::before{content:'';position:absolute;inset:-60px;z-index:30;pointer-events:none;background:url(${url}) repeat;opacity:.075;mix-blend-mode:overlay;animation:cGrain .45s steps(5) infinite}

@@ -1,7 +1,7 @@
 {
   "name": "烽火統帥",
   "short_name": "烽火統帥",
-  "id": "./?v=2",
+  "id": "./?v=3",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -9,8 +9,8 @@
   "background_color": "#070910",
   "theme_color": "#070910",
   "icons": [
-    {"src": "helm-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "helm-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "helm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "crest-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "crest-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "crest-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

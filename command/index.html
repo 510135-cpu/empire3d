@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>烽火統帥</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3e6c6;user-select:none}
@@ -31,6 +31,16 @@ h1{margin:0;text-align:center;font:900 44px "Noto Serif TC",serif;letter-spacing
 #cTitle.on{opacity:1;transform:scale(1)}#cSub{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:20px;letter-spacing:.4em;color:#e8eef6;text-shadow:0 2px 10px #000;opacity:0;transition:opacity 1s}#cSub.on{opacity:1}#cSkip{position:absolute;right:24px;bottom:13vh;color:#aab;font-size:12px}
 #cine.win #cTitle{color:#ffe29a;text-shadow:0 0 30px #ffb030,0 4px 20px #000}#cine.lose{background:radial-gradient(circle,transparent 40%,rgba(80,0,0,.55))}#cine.lose #cTitle{color:#ff7a6a;text-shadow:0 0 24px #600,0 4px 20px #000}
 .spark{position:absolute;width:6px;height:10px;background:#ffd060;top:-20px;animation:spk 3s linear forwards}@keyframes spk{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+#touch{position:fixed;inset:0;z-index:20;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}#touch *{pointer-events:auto}
+#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:22px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)}#joyK{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6)}
+#look{position:absolute;left:38%;right:0;top:0;bottom:0;pointer-events:auto;z-index:-1}
+#tbR{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:14px;width:230px;display:flex;flex-wrap:wrap-reverse;gap:7px;justify-content:flex-end}#tbR button,#tbT button{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,16,30,.6);color:#fff;font:700 12px sans-serif;padding:0}#tbR button small{display:block;font-size:10px}
+#tbR .big{width:92px;height:92px;font-size:30px;background:rgba(170,40,34,.7);border-color:#ffb0a0}#tbR .mid{width:70px;height:70px;font-size:22px}#tbR button.on,#tbT button.on{background:rgba(255,200,80,.6)}
+#tbT{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;gap:5px}#tbT button{width:46px;height:34px;border-radius:6px}
+#rot{position:fixed;inset:0;z-index:99;background:#000d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+body.mb .keys,body.mb #lockTip{display:none!important}body.mb #me{left:calc(170px + env(safe-area-inset-left));bottom:10px;width:250px;padding:6px 8px;transform:scale(.85);transform-origin:left bottom}body.mb #sq{top:auto;bottom:auto;top:50px;left:10px;transform:scale(.72);transform-origin:left top}
+body.mb #mm{top:8px!important;bottom:auto!important;right:8px!important;transform:scale(.55);transform-origin:right top}body.mb #obj{left:62%;transform:translateX(-50%) scale(.8);transform-origin:center top}body.mb .cds{display:none}
+@media (max-height:520px){.panel{max-height:96vh;overflow-y:auto}#menu{overflow-y:auto}}
 .banner{padding:16px;border:1px solid #56789a;border-radius:4px;background:linear-gradient(120deg,rgba(30,50,90,.5),rgba(40,20,60,.45));text-align:center;line-height:1.9}.banner b{font-size:20px;color:#ffe29a;letter-spacing:.3em}.banner small{color:#b0c2d6}
 #pullRes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.pc{padding:10px 4px;border:1px solid;border-radius:4px;text-align:center;font-size:13px;background:rgba(0,0,0,.35);animation:pcIn .45s backwards}.pc b{display:block;font-size:11px;margin-bottom:3px}.pc.new::after{content:'NEW';display:block;color:#a8ff8a;font-size:10px;margin-top:2px}@keyframes pcIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.card{padding:10px;border:1px solid;border-radius:4px;background:rgba(0,0,0,.35);cursor:pointer;font-size:13px;line-height:1.55;position:relative}.card.eq{box-shadow:0 0 0 2px #e9cf86 inset;background:rgba(120,90,30,.35)}.card .st{color:#ffe29a}.card button{margin-top:6px;width:100%;padding:4px;background:#2a2014;color:#e9cf86;border:1px solid #56789a;border-radius:3px;cursor:pointer;font-size:12px}.card button:disabled{opacity:.4;cursor:default}
@@ -83,15 +93,20 @@ h1{margin:0;text-align:center;font:900 44px "Noto Serif TC",serif;letter-spacing
  <div class="row"><span>出征部隊</span><div class="opts" id="oUnit"></div></div>
  <div class="row"><span>地圖</span><div class="opts" id="oMap"></div></div>
  <div class="row"><span>難度</span><div class="opts" id="oDiff"></div></div>
+ <div class="row"><span>操作</span><div class="opts" id="oCtl"><div class="opt" data-v="pc"><b>電腦版</b><small>鍵盤＋滑鼠</small></div><div class="opt" data-v="mb"><b>手機版</b><small>觸控搖桿＋按鈕</small></div></div></div>
  <button class="go" id="start">出　征</button></div>
  <div id="tGacha" class="hide"><div class="sumWrap"><div class="sumBan"><div class="sumT">標準旗幟</div><div class="sumSub">STANDARD BANNER</div><div id="feat"></div>
-  <div class="odds"><span>普通 60%</span><span style="color:#5aa0ff">稀有 28%</span><span style="color:#b070ff">史詩 10%</span><span style="color:#ffc040">傳說 2%</span></div></div>
+  <div class="odds"><span>1★ 55%</span><span style="color:#5aa0ff">2★ 30%</span><span style="color:#b070ff">3★ 12%</span><span style="color:#ffc040">4★ 3%</span></div></div>
   <div class="sumSide"><div class="sumG" id="gems2"></div><button class="sBtn" id="pull1">召喚 ×1<small>💎 50</small></button><button class="sBtn gold" id="pull10">召喚 ×10<small>💎 500　必出稀有以上</small></button><small style="color:#cbb582;line-height:1.6">重複的部隊可以升階，每階數值 +10%（最多 3 階）</small></div></div><div id="pullRes"></div></div>
  <div id="tTree" class="hide"><div id="spInfo"></div><div id="treeBox"></div></div>
  <div id="tBar" class="hide"><div id="starInfo"></div><div class="sub" style="letter-spacing:.1em;margin:6px 0">點部隊卡片來裝備／卸下（最多 5 支，星數沒有上限）</div><div id="cards"></div></div>
  <div class="keys"><div><b>W</b><b>A</b><b>S</b><b>D</b>移動</div><div><b>滑鼠</b>轉動視角</div><div><b>左鍵</b>揮砍（連按連擊）</div><div><b>F</b>或<b>右鍵</b>按住格擋</div><div><b>Q</b>翻滾閃避</div><div><b>H</b>補血</div><div><b>G</b>上馬／下馬</div><div><b>Shift</b>衝刺</div><div><b>1</b>部隊跟隨</div><div><b>2</b>部隊固守原地</div><div><b>3</b>部隊衝鋒</div><div><b>X</b>切換陣形</div><div><b>B</b>全軍往準心方向衝刺</div><div><b>T</b>換下一支部隊</div><div><b>V</b>特殊技能（技能樹點滿）</div><div><b>Esc</b>暫停</div></div>
 </div></div>
 <div id="pause" class="hide"><div class="panel" style="text-align:center"><h1>暫停</h1><button class="go" id="resume">繼續作戰</button><button class="go" id="quit" style="background:#2a2014;color:#e9cf86;border-color:#8a6c38;box-shadow:none">回主選單</button></div></div>
+<div id="touch" class="hide"><div id="joy"><i id="joyK"></i></div><div id="look"></div>
+ <div id="tbR"><button data-t="atk" class="big">⚔<small>攻擊</small></button><button data-t="blk" class="mid">🛡<small>格擋</small></button><button data-k="KeyQ">翻滾</button><button data-k="KeyH">補血</button><button data-k="KeyG">上馬</button><button data-k="KeyB">衝刺</button><button data-k="KeyV">特技</button><button data-t="run">奔跑</button></div>
+ <div id="tbT"><button data-k="Digit1">跟隨</button><button data-k="Digit2">固守</button><button data-k="Digit3">衝鋒</button><button data-k="KeyX">陣形</button><button data-k="KeyT">換隊</button><button data-k="Escape">暫停</button></div></div>
+<div id="rot" class="hide">請把手機轉成橫向 ↻</div>
 <div id="cine" class="hide"><div id="cBar1"></div><div id="cBar2"></div><div id="cTitle"></div><div id="cSub"></div><div id="cSkip">點一下或按空白鍵跳過</div></div>
 <div id="end" class="hide"><div class="panel"><div id="endT"></div><div class="sub" id="endS"></div><div class="stats" id="endStats"></div><button class="go" id="again">再戰一場</button></div></div>
 
@@ -405,13 +420,30 @@ const key={};let mouseL=false,mouseR=false,camYaw=0,camPit=.32,locked=false;
 addEventListener('keydown',e=>{if(!G0)return;key[e.code]=true;if(e.repeat)return;const P=G0.player;if(e.code==='Escape'){setPause(true);return;}if(P.dead){const i='12345'.indexOf(e.key);if(i>=0&&SAVE.load[i])pickRespawn(SAVE.load[i]);return;}
  if(e.code==='Digit1')orderSquad(P,'follow');if(e.code==='Digit2')orderSquad(P,'hold');if(e.code==='Digit3')orderSquad(P,'charge');if(e.code==='KeyB')trySprint(P);if(e.code==='KeyT')nextSquad(P,true);if(e.code==='KeyV'){if(!P.full)showMsg('這個兵種的技能樹還沒點滿，不能用特殊技能',1600);else if(!useSpecial(P))showMsg('特殊技能冷卻中 '+Math.ceil(P.spCd||0)+' 秒',1000);}if(e.code==='Digit4'||e.code==='KeyX'){const ks=Object.keys(FORMS);P.form=ks[(ks.indexOf(P.form)+1)%ks.length];showMsg('陣形：'+Object.keys(FORMS).map(k=>k===P.form?'【'+FORMS[k].n+'】':FORMS[k].n).join('　'),1500);snd('horn',.3);}if(e.code==='KeyQ')tryRoll(P);if(e.code==='KeyH')tryHeal(P);if(e.code==='KeyG')tryMount(P);});
 addEventListener('keyup',e=>{key[e.code]=false;});
-$('c').addEventListener('mousedown',e=>{if(!G0||G0.over)return;if(!locked){$('c').requestPointerLock?.();return;}if(e.button===0)mouseL=true;if(e.button===2)mouseR=true;});
+let MOBILE=(()=>{try{const v=localStorage.getItem('fh-ctl');if(v)return v==='mb';}catch(e){}return matchMedia('(pointer:coarse)').matches;})();
+function ctlUI(){document.querySelectorAll('#oCtl .opt').forEach(o=>o.classList.toggle('on',(o.dataset.v==='mb')===MOBILE));}
+document.querySelectorAll('#oCtl .opt').forEach(o=>o.onclick=()=>{MOBILE=o.dataset.v==='mb';try{localStorage.setItem('fh-ctl',o.dataset.v);}catch(e){}ctlUI();});ctlUI();
+function fireKey(code){const k=code.startsWith('Digit')?code.slice(5):code==='Escape'?'Escape':code.slice(3).toLowerCase();dispatchEvent(new KeyboardEvent('keydown',{code,key:k}));setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',{code,key:k})),80);}
+function mobileOn(){document.body.classList.add('mb');$('touch').classList.remove('hide');locked=true;chkRot();}
+function chkRot(){$('rot').classList.toggle('hide',!MOBILE||innerWidth>=innerHeight||!G0);}addEventListener('resize',chkRot);
+{const J=$('joy'),K=$('joyK');let jid=null,cx=0,cy=0;const setK=(dx,dy)=>{const l=Math.hypot(dx,dy),m=55,f=l>m?m/l:1;dx*=f;dy*=f;K.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/m,ny=dy/m;key.KeyW=ny<-.3;key.KeyS=ny>.3;key.KeyA=nx<-.3;key.KeyD=nx>.3;key.ShiftLeft=runOn||l>=m*.98;};
+ J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;setK(t.clientX-cx,t.clientY-cy);},{passive:false});
+ J.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)setK(t.clientX-cx,t.clientY-cy);},{passive:false});
+ const end=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;setK(0,0);key.ShiftLeft=runOn;}};J.addEventListener('touchend',end);J.addEventListener('touchcancel',end);}
+let runOn=false;
+{const L=$('look');const ids={};L.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)ids[t.identifier]=[t.clientX,t.clientY];},{passive:false});
+ L.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const p=ids[t.identifier];if(!p)continue;camYaw-=(t.clientX-p[0])*.0065;camPit=clamp(camPit+(t.clientY-p[1])*.005,-.15,.95);p[0]=t.clientX;p[1]=t.clientY;}},{passive:false});
+ const end=e=>{for(const t of e.changedTouches)delete ids[t.identifier];};L.addEventListener('touchend',end);L.addEventListener('touchcancel',end);}
+document.querySelectorAll('#touch button').forEach(b=>{const t=b.dataset.t,k=b.dataset.k;b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');
+  if(t==='atk')mouseL=true;else if(t==='blk')key.KeyF=true;else if(t==='run'){runOn=!runOn;key.ShiftLeft=runOn;b.classList.toggle('on',runOn);return;}else if(k){if(G0?.player?.dead&&k.startsWith('Digit'))return;fireKey(k);}},{passive:false});
+ b.addEventListener('touchend',e=>{e.preventDefault();if(t==='run')return;b.classList.remove('on');if(t==='atk')mouseL=false;if(t==='blk')key.KeyF=false;},{passive:false});});
+$('c').addEventListener('mousedown',e=>{if(MOBILE)return;if(!G0||G0.over)return;if(!locked){$('c').requestPointerLock?.();return;}if(e.button===0)mouseL=true;if(e.button===2)mouseR=true;});
 addEventListener('mouseup',e=>{if(e.button===0)mouseL=false;if(e.button===2)mouseR=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(!locked)return;camYaw-=e.movementX*.0026;camPit=clamp(camPit+e.movementY*.0022,-.15,.95);});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===$('c');$('lockTip').classList.toggle('hide',locked||!G0||G0.over||G0.player.dead);if(!locked&&G0&&!G0.over&&!G0.paused&&!G0.player.dead&&G0.started)setPause(true);});
+document.addEventListener('pointerlockchange',()=>{if(MOBILE)return;locked=document.pointerLockElement===$('c');$('lockTip').classList.toggle('hide',locked||!G0||G0.over||G0.player.dead);if(!locked&&G0&&!G0.over&&!G0.paused&&!G0.player.dead&&G0.started)setPause(true);});
 function setPause(v){if(!G0)return;G0.paused=v;$('pause').classList.toggle('hide',!v);if(v)document.exitPointerLock?.();}
-$('resume').onclick=()=>{setPause(false);$('c').requestPointerLock?.();};$('quit').onclick=()=>location.reload();$('again').onclick=()=>location.reload();
+$('resume').onclick=()=>{setPause(false);if(MOBILE)locked=true;else $('c').requestPointerLock?.();};$('quit').onclick=()=>location.reload();$('again').onclick=()=>location.reload();
 
 // ───────── 音效 ─────────
 let AC=null;const au=()=>AC??=new (window.AudioContext||window.webkitAudioContext)();
@@ -560,11 +592,11 @@ function hud(){const P=G0.player;$('hpU').style.width=(P.hp/P.mhp*100)+'%';$('hp
  document.querySelectorAll('#sq .ords span[data-o]').forEach(s=>s.classList.toggle('on',s.dataset.o===P.order));$('formT').textContent='X 陣形：'+FORMS[P.form||'box'].n;$('ldStrip').innerHTML=P.loadout.map((k,i)=>'<span class="ldc'+(k===P.vid?' cur':'')+(P.cool[k]>0?' cool':'')+'">'+POOL[k].n+(P.cool[k]>0?' ⏳'+Math.ceil(P.cool[k]):'')+'</span>').join('');}
 function showDead(){$('dead').classList.remove('hide');$('lockTip').classList.add('hide');document.exitPointerLock?.();const o=$('deadOpts');o.innerHTML='';SAVE.load.forEach((k,i)=>{const P=POOL[k],b=document.createElement('div');const cl=G0.player.cool[k]>0;b.className='opt'+(G0.player.nextType===k?' on':'');if(cl)b.style.opacity=.45;b.innerHTML=(i+1)+'　<span style="color:'+RAR[P.r].col+'">'+P.n+'</span><small>'+(cl?'⏳ 復活中 '+Math.ceil(G0.player.cool[k])+' 秒　':'')+P.star+'★　'+(SK[k]?'【'+SK[k][0]+'】'+SK[k][1]:UT[P.b].d)+'</small>';b.onclick=()=>pickRespawn(k);o.append(b);});}
 function pickRespawn(k){if(G0.player.cool[k]>0)return;G0.player.nextType=k;showDead();}
-function startCine(k){const c=$('cine');c.className=k==='open'?'':k;$('cTitle').className='';$('cSub').className='';const P=G0.player;G0.cine={k,t:0,from:camera.position.clone()};$('hud').classList.add('hide');document.exitPointerLock?.();
+function startCine(k){if(k!=='open')$('touch').classList.add('hide');const c=$('cine');c.className=k==='open'?'':k;$('cTitle').className='';$('cSub').className='';const P=G0.player;G0.cine={k,t:0,from:camera.position.clone()};$('hud').classList.add('hide');document.exitPointerLock?.();
  if(k==='open'){$('cTitle').textContent='烽火統帥';$('cSub').textContent=M.n+'　・　'+(G0.pTeam===0?'進攻':'防守');$('cSkip').style.display='';setTimeout(()=>$('cTitle').classList.add('on'),300);setTimeout(()=>$('cSub').classList.add('on'),1300);setTimeout(()=>{$('cTitle').classList.remove('on');$('cSub').classList.remove('on');},5200);}
  else{$('cTitle').textContent=k==='win'?'勝　利':'戰　敗';$('cSub').textContent=k==='win'?'旌旗所指，萬軍歸心':'今日之敗，來日雪恥';$('cSkip').style.display='none';setTimeout(()=>$('cTitle').classList.add('on'),200);setTimeout(()=>$('cSub').classList.add('on'),1200);
   if(k==='win')for(let i=0;i<70;i++){const e=document.createElement('i');e.className='spark';e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*3+'s';e.style.background=['#ffd060','#ff7a4a','#fff','#8ac8ff'][i%4];c.append(e);setTimeout(()=>e.remove(),7000);}}}
-function endCineOpen(){if(!G0.cine||G0.cine.k!=='open')return;G0.cine=null;$('cine').classList.add('hide');$('hud').classList.remove('hide');$('c').requestPointerLock?.();$('lockTip').classList.toggle('hide',locked);}
+function endCineOpen(){if(!G0.cine||G0.cine.k!=='open')return;G0.cine=null;$('cine').classList.add('hide');$('hud').classList.remove('hide');if(MOBILE){mobileOn();return;}$('c').requestPointerLock?.();$('lockTip').classList.toggle('hide',locked);}
 $('cine').onclick=()=>endCineOpen();addEventListener('keydown',e=>{if(e.code==='Space'&&G0?.cine?.k==='open')endCineOpen();});
 function cineCam(dt){const C=G0.cine;if(C.k==='fix')return;C.t+=dt;const P=G0.player,t=C.t;
  if(C.k==='open'){const L=PTS[PTS.length-1],F=PTS[0],tgt=P.p.clone();tgt.y+=2.1;const behind=new T.Vector3(tgt.x-Math.sin(camYaw)*6.2,tgt.y+2.6,tgt.z-Math.cos(camYaw)*6.2);

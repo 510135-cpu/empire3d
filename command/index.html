@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#070910"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="烽火統帥">
 <title>烽火統帥</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3e6c6;user-select:none}
@@ -41,6 +41,7 @@ h1{margin:0;text-align:center;font:900 44px "Noto Serif TC",serif;letter-spacing
 body.mb .keys,body.mb #lockTip{display:none!important}body.mb #me{left:calc(170px + env(safe-area-inset-left));bottom:10px;width:250px;padding:6px 8px;transform:scale(.85);transform-origin:left bottom}body.mb #sq{top:auto;bottom:auto;top:50px;left:10px;transform:scale(.72);transform-origin:left top}
 body.mb #mm{top:8px!important;bottom:auto!important;right:8px!important;transform:scale(.55);transform-origin:right top}body.mb #obj{left:62%;transform:translateX(-50%) scale(.8);transform-origin:center top}body.mb .cds{display:none}
 @media (max-height:520px){.panel{max-height:96vh;overflow-y:auto}#menu{overflow-y:auto}}
+.inst{display:block;width:100%;margin-top:10px;padding:10px;font-size:15px;font-weight:700;color:#e8eef6;background:rgba(40,70,110,.55);border:1px solid #56789a;border-radius:3px;cursor:pointer}#instTip{margin-top:8px;padding:10px;font-size:13px;line-height:1.7;color:#dfe8f2;background:rgba(0,0,0,.4);border:1px dashed #56789a;border-radius:3px}
 .banner{padding:16px;border:1px solid #56789a;border-radius:4px;background:linear-gradient(120deg,rgba(30,50,90,.5),rgba(40,20,60,.45));text-align:center;line-height:1.9}.banner b{font-size:20px;color:#ffe29a;letter-spacing:.3em}.banner small{color:#b0c2d6}
 #pullRes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.pc{padding:10px 4px;border:1px solid;border-radius:4px;text-align:center;font-size:13px;background:rgba(0,0,0,.35);animation:pcIn .45s backwards}.pc b{display:block;font-size:11px;margin-bottom:3px}.pc.new::after{content:'NEW';display:block;color:#a8ff8a;font-size:10px;margin-top:2px}@keyframes pcIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.card{padding:10px;border:1px solid;border-radius:4px;background:rgba(0,0,0,.35);cursor:pointer;font-size:13px;line-height:1.55;position:relative}.card.eq{box-shadow:0 0 0 2px #e9cf86 inset;background:rgba(120,90,30,.35)}.card .st{color:#ffe29a}.card button{margin-top:6px;width:100%;padding:4px;background:#2a2014;color:#e9cf86;border:1px solid #56789a;border-radius:3px;cursor:pointer;font-size:12px}.card button:disabled{opacity:.4;cursor:default}
@@ -94,7 +95,7 @@ body.mb #mm{top:8px!important;bottom:auto!important;right:8px!important;transfor
  <div class="row"><span>地圖</span><div class="opts" id="oMap"></div></div>
  <div class="row"><span>難度</span><div class="opts" id="oDiff"></div></div>
  <div class="row"><span>操作</span><div class="opts" id="oCtl"><div class="opt" data-v="pc"><b>電腦版</b><small>鍵盤＋滑鼠</small></div><div class="opt" data-v="mb"><b>手機版</b><small>觸控搖桿＋按鈕</small></div></div></div>
- <button class="go" id="start">出　征</button></div>
+ <button class="go" id="start">出　征</button><button id="install" class="inst">📲 下載 App（安裝到桌面／主畫面）</button><div id="instTip" class="hide"></div></div>
  <div id="tGacha" class="hide"><div class="sumWrap"><div class="sumBan"><div class="sumT">標準旗幟</div><div class="sumSub">STANDARD BANNER</div><div id="feat"></div>
   <div class="odds"><span>1★ 55%</span><span style="color:#5aa0ff">2★ 30%</span><span style="color:#b070ff">3★ 12%</span><span style="color:#ffc040">4★ 3%</span></div></div>
   <div class="sumSide"><div class="sumG" id="gems2"></div><button class="sBtn" id="pull1">召喚 ×1<small>💎 50</small></button><button class="sBtn gold" id="pull10">召喚 ×10<small>💎 500　必出稀有以上</small></button><small style="color:#cbb582;line-height:1.6">重複的部隊可以升階，每階數值 +10%（最多 3 階）</small></div></div><div id="pullRes"></div></div>
@@ -420,11 +421,18 @@ const key={};let mouseL=false,mouseR=false,camYaw=0,camPit=.32,locked=false;
 addEventListener('keydown',e=>{if(!G0)return;key[e.code]=true;if(e.repeat)return;const P=G0.player;if(e.code==='Escape'){setPause(true);return;}if(P.dead){const i='12345'.indexOf(e.key);if(i>=0&&SAVE.load[i])pickRespawn(SAVE.load[i]);return;}
  if(e.code==='Digit1')orderSquad(P,'follow');if(e.code==='Digit2')orderSquad(P,'hold');if(e.code==='Digit3')orderSquad(P,'charge');if(e.code==='KeyB')trySprint(P);if(e.code==='KeyT')nextSquad(P,true);if(e.code==='KeyV'){if(!P.full)showMsg('這個兵種的技能樹還沒點滿，不能用特殊技能',1600);else if(!useSpecial(P))showMsg('特殊技能冷卻中 '+Math.ceil(P.spCd||0)+' 秒',1000);}if(e.code==='Digit4'||e.code==='KeyX'){const ks=Object.keys(FORMS);P.form=ks[(ks.indexOf(P.form)+1)%ks.length];showMsg('陣形：'+Object.keys(FORMS).map(k=>k===P.form?'【'+FORMS[k].n+'】':FORMS[k].n).join('　'),1500);snd('horn',.3);}if(e.code==='KeyQ')tryRoll(P);if(e.code==='KeyH')tryHeal(P);if(e.code==='KeyG')tryMount(P);});
 addEventListener('keyup',e=>{key[e.code]=false;});
-let MOBILE=(()=>{try{const v=localStorage.getItem('fh-ctl');if(v)return v==='mb';}catch(e){}return matchMedia('(pointer:coarse)').matches;})();
+let MOBILE=(()=>{try{const v=localStorage.getItem('fh-ctl');if(v)return v==='mb';}catch(e){}return matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));})();
 function ctlUI(){document.querySelectorAll('#oCtl .opt').forEach(o=>o.classList.toggle('on',(o.dataset.v==='mb')===MOBILE));}
 document.querySelectorAll('#oCtl .opt').forEach(o=>o.onclick=()=>{MOBILE=o.dataset.v==='mb';try{localStorage.setItem('fh-ctl',o.dataset.v);}catch(e){}ctlUI();});ctlUI();
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;});
+const standalone=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)$('install').style.display='none';
+$('install').onclick=async()=>{const T=$('instTip');if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted'){T.textContent='安裝好了！之後從桌面或主畫面的「烽火統帥」圖示打開就是全螢幕。';T.classList.remove('hide');}return;}
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+ T.innerHTML=ios?'iPhone / iPad（Safari）：<br>① 點網址列旁邊的<b>分享</b>按鈕（方框加向上箭頭）<br>② 往下找<b>「加入主畫面」</b><br>③ 按「新增」，主畫面就會出現「烽火統帥」圖示，點開就是全螢幕 App':'Android / 電腦（Chrome 或 Edge）：<br>① 點右上角<b>⋮</b>選單<br>② 選<b>「安裝應用程式」</b>或<b>「加到主畫面」</b><br>③ 桌面或主畫面就會出現「烽火統帥」圖示';T.classList.remove('hide');};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 function fireKey(code){const k=code.startsWith('Digit')?code.slice(5):code==='Escape'?'Escape':code.slice(3).toLowerCase();dispatchEvent(new KeyboardEvent('keydown',{code,key:k}));setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',{code,key:k})),80);}
-function mobileOn(){document.body.classList.add('mb');$('touch').classList.remove('hide');locked=true;chkRot();}
+addEventListener('touchstart',()=>{if(!MOBILE){MOBILE=true;ctlUI();if(G0&&!G0.cine&&!G0.over)mobileOn();}},{passive:true});
+function mobileOn(){document.body.classList.add('mb');$('touch').classList.remove('hide');locked=true;$('lockTip').classList.add('hide');if(G0&&G0.paused)setPause(false);chkRot();}
 function chkRot(){$('rot').classList.toggle('hide',!MOBILE||innerWidth>=innerHeight||!G0);}addEventListener('resize',chkRot);
 {const J=$('joy'),K=$('joyK');let jid=null,cx=0,cy=0;const setK=(dx,dy)=>{const l=Math.hypot(dx,dy),m=55,f=l>m?m/l:1;dx*=f;dy*=f;K.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/m,ny=dy/m;key.KeyW=ny<-.3;key.KeyS=ny>.3;key.KeyA=nx<-.3;key.KeyD=nx>.3;key.ShiftLeft=runOn||l>=m*.98;};
  J.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=J.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;setK(t.clientX-cx,t.clientY-cy);},{passive:false});

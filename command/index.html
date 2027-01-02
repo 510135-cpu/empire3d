@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="apple-touch-icon" href="crest-180.png"><link rel="icon" href="crest-192.png"><meta name="theme-color" content="#070910"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="烽火統帥">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" href="flag-180.png"><link rel="icon" href="flag-192.png"><meta name="theme-color" content="#070910"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="烽火統帥">
 <title>烽火統帥</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3e6c6;user-select:none}
@@ -99,6 +99,20 @@ h1{font:900 46px "Noto Serif TC",serif!important;letter-spacing:.18em!important;
 .uc .skl{position:absolute;left:6px;right:6px;top:36px;font:700 10px system-ui;color:#ffd890;text-shadow:0 1px 2px #000;z-index:1}
 #gridAll{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px;max-height:46vh;overflow-y:auto;padding:4px}
 #pullRes{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important}
+ #home{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));font-family:"Noto Serif TC",serif;color:#f0e0c0;overflow:auto}
+.hTop{display:flex;align-items:center;gap:14px}.hTop img{width:64px;height:64px;border-radius:12px;box-shadow:0 0 0 2px #d8b050,0 4px 18px #000}.hTop h2{margin:0;font-size:30px;letter-spacing:.18em;background:linear-gradient(180deg,#fff3c4,#e8c060 45%,#9a6a1c 55%,#f0d080);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1608)}.hTop small{color:#c8a870;letter-spacing:.35em;font-size:12px}
+.hRes{margin-left:auto;display:flex;gap:10px}.hRes span{padding:6px 14px;background:linear-gradient(180deg,#2e2014,#160e08);border:1px solid #8a6a2e;border-radius:20px;font:800 15px system-ui;color:#ffe29a}
+.hMain{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;min-height:0}
+.hBig,.hBtn{position:relative;font-family:inherit;cursor:pointer;color:#ffe8c0;border-radius:8px;overflow:hidden;text-align:left}
+.hBig{border:3px solid #e8c060;background:linear-gradient(160deg,rgba(190,40,30,.92),rgba(70,10,8,.95)),url(flag-512.png) center/cover;box-shadow:0 0 0 3px #2a1206,0 10px 40px rgba(0,0,0,.6),inset 0 0 80px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:flex-end;padding:22px 26px}
+.hBig i{position:absolute;right:20px;top:10px;font-style:normal;font-size:110px;opacity:.25}.hBig b{font-size:52px;letter-spacing:.3em;text-shadow:0 3px 0 #2a0606,0 0 20px rgba(255,140,60,.5)}.hBig small{font:700 14px system-ui;color:#ffd8b0;margin-top:6px;line-height:1.5}
+.hGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hBtn{border:2px solid #8a6a2e;background:linear-gradient(160deg,#3a2816,#170f08);box-shadow:0 0 0 2px #120a04,0 6px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.12);padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
+.hBtn i{position:absolute;right:10px;top:6px;font-style:normal;font-size:42px;opacity:.85}.hBtn b{font-size:24px;letter-spacing:.2em}.hBtn small{font:600 12px system-ui;color:#c8a870;margin-top:4px}.hBig:hover,.hBtn:hover{filter:brightness(1.15)}.hBig:active,.hBtn:active{transform:scale(.98)}
+.hFoot{display:flex;justify-content:flex-end;margin-top:12px}.hFoot button{padding:8px 16px;background:linear-gradient(180deg,#2e2214,#1a120a);border:1px solid #8a6a2e;color:#e8d0a0;border-radius:4px;font-family:inherit;cursor:pointer}
+#backHome{display:block;margin:0 0 10px;padding:7px 14px;background:linear-gradient(180deg,#3a2614,#1a100a);border:1px solid #d8b050;color:#ffe2a0;border-radius:4px;font-family:inherit;font-weight:700;cursor:pointer}
+#mainPanel .tabs{display:none!important}#mainPanel .crest{display:none}#mainPanel h1{font-size:30px!important}#mainPanel .sub{display:none}
+@media (max-width:760px),(max-height:520px){.hMain{grid-template-columns:1fr}.hBig{min-height:150px}.hBig b{font-size:40px}.hTop h2{font-size:22px}.hTop img{width:48px;height:48px}.hBtn{min-height:96px}.hRes span{font-size:13px;padding:4px 10px}}
+@media (max-height:520px) and (min-width:600px){.hMain{grid-template-columns:1.2fr 1fr}.hBig{min-height:0}}
 .banner{padding:16px;border:1px solid #56789a;border-radius:4px;background:linear-gradient(120deg,rgba(30,50,90,.5),rgba(40,20,60,.45));text-align:center;line-height:1.9}.banner b{font-size:20px;color:#ffe29a;letter-spacing:.3em}.banner small{color:#b0c2d6}
 #pullRes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.pc{padding:10px 4px;border:1px solid;border-radius:4px;text-align:center;font-size:13px;background:rgba(0,0,0,.35);animation:pcIn .45s backwards}.pc b{display:block;font-size:11px;margin-bottom:3px}.pc.new::after{content:'NEW';display:block;color:#a8ff8a;font-size:10px;margin-top:2px}@keyframes pcIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.card{padding:10px;border:1px solid;border-radius:4px;background:rgba(0,0,0,.35);cursor:pointer;font-size:13px;line-height:1.55;position:relative}.card.eq{box-shadow:0 0 0 2px #e9cf86 inset;background:rgba(120,90,30,.35)}.card .st{color:#ffe29a}.card button{margin-top:6px;width:100%;padding:4px;background:#2a2014;color:#e9cf86;border:1px solid #56789a;border-radius:3px;cursor:pointer;font-size:12px}.card button:disabled{opacity:.4;cursor:default}
@@ -150,7 +164,12 @@ h1{font:900 46px "Noto Serif TC",serif!important;letter-spacing:.18em!important;
  <div id="lockTip" class="hide">點一下畫面開始控制（Esc 暫停）</div>
  <div id="dead" class="hide"><h2>你倒下了</h2><div id="deadT"></div><div style="margin-top:10px;color:#cbb582">重生時要帶哪一種部隊？</div><div class="opts" id="deadOpts"></div></div>
 </div>
-<div id="menu"><div class="panel"><img class="crest" src="crest-512.png" alt="">
+<div id="menu"><div id="home">
+ <div class="hTop"><img src="flag-512.png" alt=""><div><h2>烽火統帥</h2><small>萬軍之首．親臨戰陣</small></div><div class="hRes"><span id="hGems"></span><span id="hLv"></span></div></div>
+ <div class="hMain"><button class="hBig" data-go="war"><i>⚔</i><b>出　征</b><small id="hSum"></small></button>
+  <div class="hGrid"><button class="hBtn" data-go="gacha"><i>🏴</i><b>招募</b><small>標準旗幟・抽兵種</small></button><button class="hBtn" data-go="bar"><i>🏰</i><b>兵營</b><small>查看兵種・編排部隊</small></button><button class="hBtn" data-go="tree"><i>📜</i><b>技能樹</b><small id="hSp">強化你的兵種</small></button><button class="hBtn" id="hQuick"><i>🔥</i><b>快速開戰</b><small>用上次的設定直接開打</small></button></div></div>
+ <div class="hFoot"><button id="hInst">📲 下載 App</button></div></div>
+<div class="panel hide" id="mainPanel"><button id="backHome">◀ 返回主頁</button><img class="crest" src="flag-512.png" alt="">
  <h1>烽火統帥</h1><div class="sub">萬 軍 之 首 ． 親 臨 戰 陣</div>
  <div class="tabs"><div class="tab on" data-t="war">出征</div><div class="tab" data-t="gacha">招募</div><div class="tab" data-t="bar">兵營</div><div class="tab" data-t="tree">技能樹</div><div id="gems"></div></div>
  <div id="tWar">
@@ -173,7 +192,7 @@ h1{font:900 46px "Noto Serif TC",serif!important;letter-spacing:.18em!important;
 <div id="touch" class="hide"><div id="joy"><i id="joyK"></i></div><div id="look"></div>
  <div id="tbR"><button data-t="atk" class="big">⚔<small>攻擊</small></button><button data-t="blk" class="mid">🛡<small>格擋</small></button><button data-k="KeyQ">翻滾</button><button data-k="KeyH">補血</button><button data-k="KeyG">上馬</button><button data-k="KeyB">衝刺</button><button data-k="KeyV">特技</button><button data-t="run">奔跑</button></div>
  <div id="tbT"><button data-k="KeyX">陣形</button><button data-k="KeyT">換隊</button><button data-k="Minus">拉遠</button><button data-k="Equal">拉近</button><button data-k="Escape">暫停</button></div></div>
-<div id="boot"><img src="crest-512.png" alt=""><div>烽 火 統 帥</div><small>萬軍之首．親臨戰陣</small></div>
+<div id="boot"><img src="flag-512.png" alt=""><div>烽 火 統 帥</div><small>萬軍之首．親臨戰陣</small></div>
 <div id="rot" class="hide">請把手機轉成橫向 ↻</div>
 <div id="cine" class="hide"><div id="cBar1"></div><div id="cBar2"></div><div id="cTitle"></div><div id="cSub"></div><div id="cSkip">點一下或按空白鍵跳過</div></div>
 <div id="end" class="hide"><div class="panel"><div id="endT"></div><div class="sub" id="endS"></div><div class="stats" id="endStats"></div><button class="go" id="again">再戰一場</button></div></div>
@@ -275,6 +294,10 @@ function opts(el,list,key){el.innerHTML='';for(const [v,n,d] of list){const b=do
 opts($('oTeam'),[[0,'進攻方','攻下敵人的據點和營地'],[1,'防守方','守住據點直到時間結束']],'team');
 function unitOpts(){if(!SAVE.load.includes(cfg.unit))cfg.unit=SAVE.load[0];opts($('oUnit'),SAVE.load.map(k=>[k,'<span style="color:'+RAR[POOL[k].r].col+'">'+POOL[k].n+'</span>',POOL[k].star+'★　'+UT[POOL[k].b].n+(SAVE.owned[k].asc?'　+'+SAVE.owned[k].asc:'')]),'unit');}
 cfg.unit=SAVE.load[0];unitOpts();
+function goHome(){$('home').classList.remove('hide');$('mainPanel').classList.add('hide');homeUI();}
+function goPage(t){$('home').classList.add('hide');$('mainPanel').classList.remove('hide');tab(t);$('mainPanel').scrollTop=0;const h1=$('mainPanel').querySelector('h1');if(h1)h1.textContent={war:'出征',gacha:'招募',bar:'兵營',tree:'技能樹'}[t];}
+function homeUI(){$('hGems').textContent='💎 '+SAVE.gems;$('hLv').textContent='Lv.'+level();$('hSp').textContent='技能點 '+(SAVE.sp||0);const M2=MAPS[cfg.map]||{n:'隨機'};$('hSum').innerHTML=(cfg.team?'防守方':'進攻方')+'　・　'+(MAPS[cfg.map]?MAPS[cfg.map].n:'隨機地圖')+'　・　'+CLASSES[cfg.cls].n+'<br>帶領：'+SAVE.load.map(k=>POOL[k].n).join('、');}
+document.querySelectorAll('#home [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));$('backHome').onclick=goHome;$('hQuick').onclick=()=>$('start').click();$('hInst').onclick=()=>{goPage('war');setTimeout(()=>$('install').click(),50);};setTimeout(homeUI,0);
 function tab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));$('tWar').classList.toggle('hide',t!=='war');$('tGacha').classList.toggle('hide',t!=='gacha');$('tBar').classList.toggle('hide',t!=='bar');if(t==='gacha')setTimeout(()=>window.buildGrid?.(),30);$('tTree').classList.toggle('hide',t!=='tree');if(t==='tree')treeUI();document.querySelector('.keys').classList.toggle('hide',t!=='war');if(t==='bar')cards();if(t==='war')unitOpts();gemsUI();}
 document.querySelectorAll('.tab').forEach(e=>e.onclick=()=>tab(e.dataset.t));
 function gemsUI(){$('gems').textContent='💎 '+SAVE.gems+'　Lv.'+level();const g2=$('gems2');if(g2)g2.textContent='💎 '+SAVE.gems;}gemsUI();

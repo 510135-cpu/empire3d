@@ -8,7 +8,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3e6c6;user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
-#menu,#end,#pause{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% -10%,#4a3416,transparent 62%),radial-gradient(ellipse 70% 50% at 50% 115%,#1b2a3a,transparent 60%),linear-gradient(#140e08,#0b0a0d)}
+#menu,#end,#pause{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% -10%,#4a3416,transparent 62%),radial-gradient(ellipse 70% 50% at 50% 115%,#1b2a3a,transparent 60%),linear-gradient(#140e08,#0b0a0d)}
 #pause,#end{background:rgba(8,6,4,.78)}
 .panel{width:min(760px,94vw);max-height:94vh;overflow:auto;padding:30px 36px;background:linear-gradient(180deg,rgba(16,22,34,.95),rgba(7,9,15,.97));border:1px solid #56789a;border-radius:4px;box-shadow:0 0 0 5px rgba(8,6,4,.92),0 0 0 6px #2e4258,0 30px 90px rgba(0,0,0,.75)}
 h1{margin:0;text-align:center;font:900 44px "Noto Serif TC",serif;letter-spacing:.12em;background:linear-gradient(105deg,#8a1c1c,#ff8a6a 28%,#f4f4f4 46%,#c8d8ec 58%,#8a1c1c 80%,#ff6a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -57,13 +57,14 @@ body.mb #mm{top:8px!important;bottom:auto!important;right:8px!important;transfor
 #wm{position:absolute;inset:0;pointer-events:none;overflow:hidden}.wmk{position:absolute;transform:translate(-50%,-100%);text-align:center;font:800 12px system-ui;color:#fff;text-shadow:0 1px 3px #000}.wmk .d{width:22px;height:22px;margin:0 auto 2px;transform:rotate(45deg);background:#d01a1a;border:2px solid #fff;display:flex;align-items:center;justify-content:center}.wmk .d b{transform:rotate(-45deg);font-size:12px}.wmk .p{width:26px;height:26px;margin:0 auto 2px;border-radius:50%;background:#1a5aff;border:2px solid #fff;font-size:18px;line-height:22px}.wmk .tri{width:0;height:0;margin:0 auto;border:8px solid transparent;border-top:12px solid #ffd84a}
 #mm{top:10px!important;left:14px!important;right:auto!important;bottom:auto!important;width:150px!important;height:150px!important;opacity:.85}
 body.mb #h2sk,body.mb #h2ord .ob em,body.mb #h2sk em{display:none}body.mb #h2ord{transform:scale(.72);transform-origin:right top}body.mb #h2card{transform:scale(.55);transform-origin:left bottom;left:170px}body.mb #h2bars{width:38vw;left:57%}body.mb #h2top{transform:translateX(-50%) scale(.78);transform-origin:center top}body.mb #tbT button{width:40px;height:30px;font-size:11px}body.mb #mm{display:none}
+#boot{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 60%,#4a120a,#05060c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s;pointer-events:none}#boot img{width:min(34vw,34vh);border-radius:22%;box-shadow:0 0 60px rgba(255,120,40,.45);animation:bootIn 1.1s ease-out}#boot div{margin-top:22px;font:900 clamp(26px,5vw,48px) 'Noto Serif TC',serif;color:#ffe2a0;letter-spacing:.2em;text-shadow:0 0 24px rgba(255,120,40,.6)}#boot small{margin-top:8px;color:#c8b090;letter-spacing:.4em}@keyframes bootIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 .banner{padding:16px;border:1px solid #56789a;border-radius:4px;background:linear-gradient(120deg,rgba(30,50,90,.5),rgba(40,20,60,.45));text-align:center;line-height:1.9}.banner b{font-size:20px;color:#ffe29a;letter-spacing:.3em}.banner small{color:#b0c2d6}
 #pullRes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.pc{padding:10px 4px;border:1px solid;border-radius:4px;text-align:center;font-size:13px;background:rgba(0,0,0,.35);animation:pcIn .45s backwards}.pc b{display:block;font-size:11px;margin-bottom:3px}.pc.new::after{content:'NEW';display:block;color:#a8ff8a;font-size:10px;margin-top:2px}@keyframes pcIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.card{padding:10px;border:1px solid;border-radius:4px;background:rgba(0,0,0,.35);cursor:pointer;font-size:13px;line-height:1.55;position:relative}.card.eq{box-shadow:0 0 0 2px #e9cf86 inset;background:rgba(120,90,30,.35)}.card .st{color:#ffe29a}.card button{margin-top:6px;width:100%;padding:4px;background:#2a2014;color:#e9cf86;border:1px solid #56789a;border-radius:3px;cursor:pointer;font-size:12px}.card button:disabled{opacity:.4;cursor:default}
 #starInfo{font-size:15px;text-align:center;color:#e9d6a8}
 .keys{margin-top:16px;padding:12px 14px;background:rgba(0,0,0,.3);border:1px dashed #2e4258;border-radius:3px;font-size:13px;line-height:1.8;color:#d8c69a;columns:2}
 .keys b{display:inline-block;min-width:22px;padding:0 5px;margin-right:4px;border:1px solid #56789a;border-radius:3px;color:#ffe29a;text-align:center;font-weight:600}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:25}
 #obj{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(8,12,22,.8);border:1px solid #3a5470;border-radius:4px;padding:6px 14px;font-size:14px}
 .pt{width:46px;text-align:center}.pt i{display:block;font-style:normal;font-weight:800;font-size:18px;line-height:1.1}.pt .bar{height:5px;background:#2a2014;border-radius:2px;overflow:hidden;margin-top:3px}.pt .bar u{display:block;height:100%;width:0;background:#e9cf86}
 #tk{min-width:150px;text-align:center;color:#e9d6a8;font-size:13px;line-height:1.5}
@@ -130,6 +131,7 @@ body.mb #h2sk,body.mb #h2ord .ob em,body.mb #h2sk em{display:none}body.mb #h2ord
 <div id="touch" class="hide"><div id="joy"><i id="joyK"></i></div><div id="look"></div>
  <div id="tbR"><button data-t="atk" class="big">⚔<small>攻擊</small></button><button data-t="blk" class="mid">🛡<small>格擋</small></button><button data-k="KeyQ">翻滾</button><button data-k="KeyH">補血</button><button data-k="KeyG">上馬</button><button data-k="KeyB">衝刺</button><button data-k="KeyV">特技</button><button data-t="run">奔跑</button></div>
  <div id="tbT"><button data-k="KeyX">陣形</button><button data-k="KeyT">換隊</button><button data-k="Minus">拉遠</button><button data-k="Equal">拉近</button><button data-k="Escape">暫停</button></div></div>
+<div id="boot"><img src="icon-512.png" alt=""><div>烽 火 統 帥</div><small>萬軍之首．親臨戰陣</small></div>
 <div id="rot" class="hide">請把手機轉成橫向 ↻</div>
 <div id="cine" class="hide"><div id="cBar1"></div><div id="cBar2"></div><div id="cTitle"></div><div id="cSub"></div><div id="cSkip">點一下或按空白鍵跳過</div></div>
 <div id="end" class="hide"><div class="panel"><div id="endT"></div><div class="sub" id="endS"></div><div class="stats" id="endStats"></div><button class="go" id="again">再戰一場</button></div></div>
@@ -539,6 +541,7 @@ addEventListener('keydown',e=>{if(e.code==='Equal'||e.code==='NumpadAdd')camZoom
 let MOBILE=(()=>{try{const v=localStorage.getItem('fh-ctl');if(v)return v==='mb';}catch(e){}return matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));})();
 function ctlUI(){document.querySelectorAll('#oCtl .opt').forEach(o=>o.classList.toggle('on',(o.dataset.v==='mb')===MOBILE));}
 document.querySelectorAll('#oCtl .opt').forEach(o=>o.onclick=()=>{MOBILE=o.dataset.v==='mb';try{localStorage.setItem('fh-ctl',o.dataset.v);}catch(e){}ctlUI();});ctlUI();
+setTimeout(()=>{const b=document.getElementById('boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),900);}},1600);
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;});
 const standalone=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)$('install').style.display='none';
 $('install').onclick=async()=>{const T=$('instTip');if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted'){T.textContent='安裝好了！之後從桌面或主畫面的「烽火統帥」圖示打開就是全螢幕。';T.classList.remove('hide');}return;}
@@ -562,7 +565,7 @@ let runOn=false;
 document.querySelectorAll('#touch button').forEach(b=>{const t=b.dataset.t,k=b.dataset.k;b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');
   if(t==='atk')mouseL=true;else if(t==='blk')key.KeyF=true;else if(t==='run'){runOn=!runOn;key.ShiftLeft=runOn;b.classList.toggle('on',runOn);return;}else if(k){if(G0?.player?.dead&&k.startsWith('Digit'))return;fireKey(k);}},{passive:false});
  b.addEventListener('touchend',e=>{e.preventDefault();if(t==='run')return;b.classList.remove('on');if(t==='atk')mouseL=false;if(t==='blk')key.KeyF=false;},{passive:false});});
-$('c').addEventListener('mousedown',e=>{if(MOBILE)return;if(!G0||G0.over)return;if(!locked){$('c').requestPointerLock?.();return;}if(G0?.player?.rushAim){if(e.button===0)rushConfirm();else if(e.button===2)rushCancel();return;}if(e.button===0)mouseL=true;if(e.button===2)mouseR=true;});
+$('c').addEventListener('mousedown',e=>{if(MOBILE)return;if(e.target!==$('c'))return;if(!G0||G0.over)return;if(!locked){$('c').requestPointerLock?.();return;}if(G0?.player?.rushAim){if(e.button===0)rushConfirm();else if(e.button===2)rushCancel();return;}if(e.button===0)mouseL=true;if(e.button===2)mouseR=true;});
 addEventListener('mouseup',e=>{if(e.button===0)mouseL=false;if(e.button===2)mouseR=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(!locked)return;camYaw-=e.movementX*.0026;camPit=clamp(camPit+e.movementY*.0022,-.15,.95);});
